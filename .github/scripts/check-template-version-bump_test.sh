@@ -28,9 +28,9 @@ create_repo() {
   git -C "$repo_dir" config user.name "Test User"
   git -C "$repo_dir" config user.email "test@example.com"
 
-  base_manifest > "${repo_dir}/galaxio-pack.yaml"
+  base_manifest >"${repo_dir}/galaxio-pack.yaml"
   mkdir -p "${repo_dir}/scala-sbt/files"
-  printf 'base\n' > "${repo_dir}/scala-sbt/files/base.txt"
+  printf 'base\n' >"${repo_dir}/scala-sbt/files/base.txt"
 
   git -C "$repo_dir" add .
   git -C "$repo_dir" commit -m "feat: base pack" >/dev/null
@@ -87,7 +87,7 @@ test_fix_change_requires_pack_and_template_bump() {
   trap 'rm -rf "$repo_dir"' RETURN
   create_repo "$repo_dir"
 
-  printf 'updated\n' > "${repo_dir}/scala-sbt/files/base.txt"
+  printf 'updated\n' >"${repo_dir}/scala-sbt/files/base.txt"
   perl -0pi -e 's/version: 0\.6\.0/version: 0.6.1/; s/version: 0\.1\.1/version: 0.1.2/' "${repo_dir}/galaxio-pack.yaml"
 
   git -C "$repo_dir" add .
@@ -104,7 +104,7 @@ test_missing_template_bump_fails() {
   trap 'rm -rf "$repo_dir"' RETURN
   create_repo "$repo_dir"
 
-  printf 'updated\n' > "${repo_dir}/scala-sbt/files/base.txt"
+  printf 'updated\n' >"${repo_dir}/scala-sbt/files/base.txt"
   perl -0pi -e 's/version: 0\.6\.0/version: 0.6.1/' "${repo_dir}/galaxio-pack.yaml"
 
   git -C "$repo_dir" add .
@@ -122,7 +122,7 @@ test_non_template_change_does_not_require_bump() {
   trap 'rm -rf "$repo_dir"' RETURN
   create_repo "$repo_dir"
 
-  printf '# docs\n' > "${repo_dir}/README.md"
+  printf '# docs\n' >"${repo_dir}/README.md"
   git -C "$repo_dir" add README.md
   git -C "$repo_dir" commit -m "docs: add readme" >/dev/null
 
@@ -138,8 +138,8 @@ test_new_renderable_template_must_start_at_010() {
   create_repo "$repo_dir"
 
   mkdir -p "${repo_dir}/python-poetry/files"
-  printf 'service\n' > "${repo_dir}/python-poetry/files/base.txt"
-  cat > "${repo_dir}/galaxio-pack.yaml" <<'EOF'
+  printf 'service\n' >"${repo_dir}/python-poetry/files/base.txt"
+  cat >"${repo_dir}/galaxio-pack.yaml" <<'EOF'
 apiVersion: galaxio.io/v1
 kind: TemplatePack
 name: gatling
@@ -171,7 +171,7 @@ test_fix_change_requires_pack_bump() {
   trap 'rm -rf "$repo_dir"' RETURN
   create_repo "$repo_dir"
 
-  printf 'updated\n' > "${repo_dir}/scala-sbt/files/base.txt"
+  printf 'updated\n' >"${repo_dir}/scala-sbt/files/base.txt"
   perl -0pi -e 's/version: 0\.1\.1/version: 0.1.2/' "${repo_dir}/galaxio-pack.yaml"
 
   git -C "$repo_dir" add .
@@ -193,7 +193,7 @@ test_pack_version_already_tagged_fails() {
   git -C "$repo_dir" tag v0.6.1 main
 
   # PR: bump pack to 0.6.1 (already tagged) and template — should fail
-  printf 'updated\n' > "${repo_dir}/scala-sbt/files/base.txt"
+  printf 'updated\n' >"${repo_dir}/scala-sbt/files/base.txt"
   perl -0pi -e 's/version: 0\.6\.0/version: 0.6.1/; s/version: 0\.1\.1/version: 0.1.2/' "${repo_dir}/galaxio-pack.yaml"
   git -C "$repo_dir" add .
   git -C "$repo_dir" commit -m "fix(scala-sbt): adjust template defaults" >/dev/null
@@ -211,7 +211,7 @@ test_pack_version_not_yet_tagged_passes() {
   create_repo "$repo_dir"
 
   # v0.6.0 NOT tagged — pack bump to 0.6.1 should be fine
-  printf 'updated\n' > "${repo_dir}/scala-sbt/files/base.txt"
+  printf 'updated\n' >"${repo_dir}/scala-sbt/files/base.txt"
   perl -0pi -e 's/version: 0\.6\.0/version: 0.6.1/; s/version: 0\.1\.1/version: 0.1.2/' "${repo_dir}/galaxio-pack.yaml"
 
   git -C "$repo_dir" add .
@@ -229,7 +229,7 @@ test_ci_only_change_does_not_require_bump() {
   create_repo "$repo_dir"
 
   mkdir -p "${repo_dir}/.github/workflows"
-  printf 'name: ci\n' > "${repo_dir}/.github/workflows/ci.yml"
+  printf 'name: ci\n' >"${repo_dir}/.github/workflows/ci.yml"
   git -C "$repo_dir" add .github
   git -C "$repo_dir" commit -m "ci: update workflow" >/dev/null
 

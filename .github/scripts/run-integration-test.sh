@@ -81,7 +81,7 @@ echo "Render dir: ${render_dir}"
 # -- Render template with plugin enabled ----------------------------------
 mkdir -p "${registry_root}" "${render_dir}"
 
-cat > "${registry_root}/galaxio-registry.yaml" <<EOF
+cat >"${registry_root}/galaxio-registry.yaml" <<EOF
 apiVersion: galaxio.io/v1
 kind: TemplateRegistry
 packs:
@@ -183,15 +183,15 @@ case "${plugin}" in
   jdbc)
     echo "Verifying JDBC: checking table 'mytable' exists in PostgreSQL..."
     docker compose -f "${compose_file}" exec -T postgres \
-      psql -U postgres -tAc "SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = 'mytable')" \
-      | grep -q "t"
+      psql -U postgres -tAc "SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = 'mytable')" |
+      grep -q "t"
     echo "JDBC verification: table 'mytable' exists."
     ;;
   amqp)
     echo "Verifying AMQP: checking queue 'integration_test_queue' received messages..."
     msg_count=$(docker compose -f "${compose_file}" exec -T rabbitmq \
-      rabbitmqctl list_queues name messages --formatter json \
-      | python3 -c "import sys,json; qs=json.load(sys.stdin); print(next((q['messages'] for q in qs if q['name']=='integration_test_queue'), 0))")
+      rabbitmqctl list_queues name messages --formatter json |
+      python3 -c "import sys,json; qs=json.load(sys.stdin); print(next((q['messages'] for q in qs if q['name']=='integration_test_queue'), 0))")
     if [[ "${msg_count}" -gt 0 ]]; then
       echo "AMQP verification: queue has ${msg_count} message(s)."
     else
@@ -226,7 +226,7 @@ case "${plugin}" in
 esac
 
 # -- Report results -------------------------------------------------------
-duration="$(( $(date +%s) - start_time ))"
+duration="$(($(date +%s) - start_time))"
 
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
   {
@@ -235,7 +235,7 @@ if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
     echo "- Duration: \`${duration}s\`"
     echo "- Result: **success** (verified)"
     echo
-  } >> "${GITHUB_STEP_SUMMARY}"
+  } >>"${GITHUB_STEP_SUMMARY}"
 fi
 
 echo "=== Integration test PASSED: ${template} + ${plugin} (${duration}s) ==="

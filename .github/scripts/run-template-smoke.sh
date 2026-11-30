@@ -129,9 +129,9 @@ esac
 # the (now asserted) Debug simulation against missing services is covered by the
 # integration job, which has real brokers.
 case "${build_tool}" in
-  sbt)    build_only_cmd="sbt -batch Gatling/compile" ;;
+  sbt) build_only_cmd="sbt -batch Gatling/compile" ;;
   gradle) build_only_cmd="./gradlew --no-daemon gatlingClasses" ;;
-  maven)  build_only_cmd="./mvnw -q test-compile" ;;
+  maven) build_only_cmd="./mvnw -q test-compile" ;;
 esac
 
 source_ext="${debug_file##*.}"
@@ -142,7 +142,7 @@ plugin_source_dir="${workspace_root}/${template}/plugins/kafka"
 mkdir -p "${registry_root}" "${default_dir}" "${override_dir}"
 rm -f "${compile_log}"
 
-cat > "${registry_root}/galaxio-registry.yaml" <<EOF
+cat >"${registry_root}/galaxio-registry.yaml" <<EOF
 apiVersion: galaxio.io/v1
 kind: TemplateRegistry
 packs:
@@ -264,7 +264,7 @@ if [[ -d "${plugin_source_dir}" ]]; then
   set -e
 fi
 
-duration="$(( $(date +%s) - start_time ))"
+duration="$(($(date +%s) - start_time))"
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
   {
     echo "### ${template}"
@@ -288,7 +288,7 @@ if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
       fi
     fi
     echo
-  } >> "${GITHUB_STEP_SUMMARY}"
+  } >>"${GITHUB_STEP_SUMMARY}"
 fi
 
 if [[ "${compile_status}" -ne 0 ]] || [[ "${kafka_compile_status}" -ne 0 ]]; then

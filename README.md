@@ -309,7 +309,7 @@ points at the repository; the version pins which release is used.
 
 ### Render-time vs runtime versions
 
-**Pack version** (`0.16.5`) is render-time metadata: `galaxio-cli` resolves this
+**Pack version** (`0.16.6`) is render-time metadata: `galaxio-cli` resolves this
 version when you run `galaxio template init gatling/<template>` and downloads the matching pack
 from the registry.
 
@@ -328,12 +328,12 @@ compatible CLI version.
 
 ### Version table
 
-Pack `0.16.5` · Gatling `3.13.5` · Picatinny `1.25.0`
+Pack `0.16.6` · Gatling `3.13.5` · Picatinny `1.25.0`
 
 | Template | Language | Build tool | Template version | Gatling | Picatinny |
 |---|---|---|---|---|---|
-| `scala-sbt` | Scala | sbt | `0.4.0` | `3.13.5` | `1.25.0` |
-| `scala-gradle` | Scala | Gradle | `0.4.0` | `3.13.5` | `1.25.0` |
+| `scala-sbt` | Scala | sbt | `0.4.1` | `3.13.5` | `1.25.0` |
+| `scala-gradle` | Scala | Gradle | `0.4.1` | `3.13.5` | `1.25.0` |
 | `java-maven` | Java | Maven | `0.4.0` | `3.13.5` | `1.25.0` |
 | `java-gradle` | Java | Gradle | `0.4.0` | `3.13.5` | `1.25.0` |
 | `kotlin-maven` | Kotlin | Maven | `0.4.0` | `3.13.5` | `1.25.0` |

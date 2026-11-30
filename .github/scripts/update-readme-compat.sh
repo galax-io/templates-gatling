@@ -95,7 +95,7 @@ get_input_default() {
       printf '%s' "${value}"
       return 0
     fi
-  done <<< "${!cache_var}"
+  done <<<"${!cache_var}"
 }
 
 # Reads one input across every template that declares it and requires them to
@@ -103,7 +103,8 @@ get_input_default() {
 # manifest that needs fixing. Used for single-template inputs too, where it
 # degenerates to a presence check.
 agreed_default() {
-  local key="$1"; shift
+  local key="$1"
+  shift
   local ref="" val="" tmpl="" diverged=""
   for tmpl in "$@"; do
     val="$(get_input_default "${tmpl}" "${key}")"
@@ -277,7 +278,7 @@ trap 'rm -rf "${block_dir}"' EXIT
 # here under `set -u` instead of surfacing as a Python traceback later.
 for block in "${blocks[@]}"; do
   block_var="${block//-/_}_block"
-  printf '%s' "${!block_var}" > "${block_dir}/${block}"
+  printf '%s' "${!block_var}" >"${block_dir}/${block}"
 done
 
 python3 - "${readme}" "${block_dir}" "${blocks[@]}" <<'PYEOF'

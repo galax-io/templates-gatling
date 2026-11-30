@@ -11,10 +11,10 @@ fi
 change_subject="$(git log -1 --pretty=%s)"
 change_kind="other"
 case "${change_subject}" in
-  feat:*|feat\(*)
+  feat:* | feat\(*)
     change_kind="feat"
     ;;
-  fix:*|fix\(*)
+  fix:* | fix\(*)
     change_kind="fix"
     ;;
 esac
@@ -26,7 +26,7 @@ pack_version_for() {
 semver_parts() {
   local version="$1"
   local major minor patch
-  IFS=. read -r major minor patch <<< "${version}"
+  IFS=. read -r major minor patch <<<"${version}"
   echo "${major:-0} ${minor:-0} ${patch:-0}"
 }
 
@@ -34,8 +34,8 @@ is_patch_bump() {
   local old="$1"
   local new="$2"
   local old_major old_minor old_patch new_major new_minor new_patch
-  read -r old_major old_minor old_patch <<< "$(semver_parts "${old}")"
-  read -r new_major new_minor new_patch <<< "$(semver_parts "${new}")"
+  read -r old_major old_minor old_patch <<<"$(semver_parts "${old}")"
+  read -r new_major new_minor new_patch <<<"$(semver_parts "${new}")"
   [[ "${new_major}" == "${old_major}" && "${new_minor}" == "${old_minor}" && "${new_patch}" -gt "${old_patch}" ]]
 }
 
@@ -43,8 +43,8 @@ is_minor_bump() {
   local old="$1"
   local new="$2"
   local old_major old_minor old_patch new_major new_minor new_patch
-  read -r old_major old_minor old_patch <<< "$(semver_parts "${old}")"
-  read -r new_major new_minor new_patch <<< "$(semver_parts "${new}")"
+  read -r old_major old_minor old_patch <<<"$(semver_parts "${old}")"
+  read -r new_major new_minor new_patch <<<"$(semver_parts "${new}")"
   [[ "${new_major}" == "${old_major}" && "${new_minor}" -gt "${old_minor}" ]]
 }
 
@@ -116,7 +116,7 @@ template_names_for() {
 }
 
 old_manifest="$(mktemp)"
-git show "${base}:galaxio-pack.yaml" > "${old_manifest}"
+git show "${base}:galaxio-pack.yaml" >"${old_manifest}"
 
 old_pack_version="$(pack_version_for "${old_manifest}")"
 new_pack_version="$(pack_version_for galaxio-pack.yaml)"

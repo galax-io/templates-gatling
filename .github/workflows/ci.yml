@@ -30,7 +30,7 @@ jobs:
       matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Detect changed paths
         id: filter
@@ -117,16 +117,16 @@ jobs:
       ACTIONLINT_VERSION: v1.7.8
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.25.x"
           cache: false
 
       - name: Cache Go tools
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/go/pkg/mod
           key: ${{ runner.os }}-go-tools-actionlint-${{ env.ACTIONLINT_VERSION }}
@@ -152,7 +152,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -179,20 +179,20 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Use actions/checkout (not raw git clone) to fetch the pinned galaxio-cli
       # tag: it checks out tags cleanly (no "is not a commit" shallow-clone notice)
       # and lands go.sum inside the workspace so setup-go can key its cache on it.
       - name: Checkout galaxio-cli
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: galax-io/galaxio-cli
           ref: v0.10.5
           path: galaxio-cli
 
       - name: Setup Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.25.x"
           cache: true
@@ -205,7 +205,7 @@ jobs:
           go build -o "${RUNNER_TEMP}/galaxio-bin/galaxio" ./cmd/galaxio
 
       - name: Upload galaxio binary
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: galaxio-linux-amd64
           path: ${{ runner.temp }}/galaxio-bin/galaxio
@@ -220,10 +220,10 @@ jobs:
       - versioning
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Download galaxio binary
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: galaxio-linux-amd64
           path: ${{ runner.temp }}/galaxio-bin
@@ -252,10 +252,10 @@ jobs:
     name: smoke-${{ matrix.template }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Download galaxio binary
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: galaxio-linux-amd64
           path: ${{ runner.temp }}/galaxio-bin
@@ -266,14 +266,14 @@ jobs:
           echo "${RUNNER_TEMP}/galaxio-bin" >> "${GITHUB_PATH}"
 
       - name: Setup Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Cache Maven repository
         if: matrix.build_tool == 'maven'
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
           key: ${{ runner.os }}-maven-${{ matrix.template }}-${{ hashFiles('.github/template-smoke-values.yaml', format('{0}/galaxio-template.yaml', matrix.template), format('{0}/files/pom.xml', matrix.template), format('{0}/files/.mvn/wrapper/maven-wrapper.properties', matrix.template)) }}
@@ -283,7 +283,7 @@ jobs:
 
       - name: Cache Gradle
         if: matrix.build_tool == 'gradle'
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.gradle/caches
@@ -295,7 +295,7 @@ jobs:
 
       - name: Cache sbt, ivy, and coursier
         if: matrix.build_tool == 'sbt'
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cache/coursier
@@ -319,7 +319,7 @@ jobs:
 
       - name: Upload compile log on failure
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: compile-log-${{ matrix.template }}
           path: ${{ runner.temp }}/rendered/${{ matrix.template }}/compile.log
@@ -327,7 +327,7 @@ jobs:
 
       - name: Upload rendered project on failure
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rendered-${{ matrix.template }}
           path: ${{ runner.temp }}/rendered/${{ matrix.template }}
@@ -351,10 +351,10 @@ jobs:
           - plugin: kafka
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Download galaxio binary
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: galaxio-linux-amd64
           path: ${{ runner.temp }}/galaxio-bin
@@ -365,7 +365,7 @@ jobs:
           echo "${RUNNER_TEMP}/galaxio-bin" >> "${GITHUB_PATH}"
 
       - name: Setup Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
@@ -376,7 +376,7 @@ jobs:
           disk-cache: false   # sbt 2.x feature; our sbt 1.x never populates it (warns on save)
 
       - name: Cache sbt, ivy, and coursier
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cache/coursier
@@ -398,7 +398,7 @@ jobs:
 
       - name: Upload run log on failure
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: integration-log-${{ matrix.plugin }}
           path: ${{ runner.temp }}/integration/${{ matrix.plugin }}/run.log

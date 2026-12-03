@@ -9,6 +9,7 @@ CLI repo: https://github.com/galax-io/galaxio-cli (`cmd/galaxio/template.go` —
 ## Commands
 
 ```bash
+# format  scripts/install-hooks.sh once per clone (brew install lefthook shfmt); the hook runs lefthook.yml, CI checks the same
 # Local setup: register local pack (once per working copy), render a project.
 galaxio template configure --registry "local:$(pwd)"
 galaxio template init "gatling/scala-sbt" --destination ./out \

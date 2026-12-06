@@ -1,5 +1,17 @@
 <!--
 Sync Impact Report
+- Version change: 1.0.0 -> 1.1.0
+- Bump rationale: MINOR, expanded Principle IV to (NON-NEGOTIABLE) with the canonical
+  Test-Driven Development and Documentation-Only Comments rules, and added verified TDD
+  stack profile (.specify/memory/tdd-profile.md).
+- Sections modified: Core Principles (IV. Every template renders, compiles and runs
+  (NON-NEGOTIABLE)).
+- Templates checked: .specify/templates/plan-template.md, .specify/templates/spec-template.md,
+  .specify/templates/tasks-template.md (no change needed; kit files are owned by
+  spec-kit-galaxio-bootstrap).
+- Follow-up TODOs: none.
+
+Earlier report:
 - Version change: (template) -> 1.0.0
 - Bump rationale: MAJOR, first ratified constitution of templates-gatling.
 - Sections: Precedence; Core Principles (I. Template inputs are public API,
@@ -76,7 +88,7 @@ version means. Enforced by the `versioning` CI job.
 Rationale: users pick a template by language and build tool, not by feature set; the README and
 compatibility table promise the same project in each.
 
-### IV. Every template renders, compiles and runs
+### IV. Every template renders, compiles and runs (NON-NEGOTIABLE)
 
 - A change MUST NOT be merged unless `galaxio template validate local:.` passes and the
   `template-smoke` job of every affected template passes: default, override and Kafka renders,
@@ -87,8 +99,29 @@ compatibility table promise the same project in each.
 - A new default version MUST be reflected in `.github/template-smoke-values.yaml` in the same
   change, and every version there MUST resolve from Maven Central.
 
+Every behavior change is driven by a test that failed first, and code comments serve
+documentation only.
+
+- A test exists and has been observed failing, for the right reason, before the code that
+  makes it pass. The failure output is recorded in `specs/<feature>/tdd/cycle-log.md`.
+- Test tasks are not optional. `tasks.md` places each behavior's test task before its
+  implementation task, and the implementation task is not started until the test is red.
+- Tests are never weakened, skipped, deleted, or filtered out to reach green. When a test
+  and the code disagree, `spec.md` decides which is wrong.
+- Every acceptance criterion in `spec.md` has at least one acceptance test that exercises
+  the real entry point.
+- Refactoring happens only on a green suite, and never changes a test in the same commit
+  as a behavior change.
+- Test strength is verified, not assumed: mutation testing on the changed files where a
+  mutation tool exists, and a deliberate-mutant spot check where it does not.
+- **Documentation-only comments:** comments in code are strictly for documentation (public
+  API docs, docstrings, contract docs); never write comments to explain hacks, workarounds,
+  or unclear code — fix the code or design instead.
+
 Rationale: a broken template is only discovered when a user runs `init`; the smoke and
-integration jobs are the only place the rendered projects are executed before release.
+integration jobs are the only place the rendered projects are executed before release, and
+test-first discipline with documentation-only comments keeps scripts, templates, and tests
+trustworthy.
 
 ### V. Derived documentation is generated
 
@@ -173,4 +206,4 @@ hanging default spreads to every project made from the pack.
   `.specify/templates/plan-template.md` against these principles. An exception MUST be recorded in
   the plan's Complexity Tracking with an owner and a removal date.
 
-**Version**: 1.0.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-10-20
+**Version**: 1.1.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-12-06

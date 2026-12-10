@@ -56,4 +56,4 @@ If `Debug` runs with `DiagnosticsEnabled=true` or `Stability`/`MaxPerformance` r
 - Confirm `CONSOLE_LOGGING` is not set to `OFF` in your environment or JVM properties.
 - Confirm `src/<test|gatling>/resources/logback.xml` still binds `org.galaxio.gatling.diagnostics` at level `INFO` and `janino` (`3.1.12`) remains on the build classpath.
 
-For input constraints and Logback property definitions, see the [Template Inputs and Syntax Reference](../reference/inputs.md).
+For input constraints and Logback property definitions, see the [Template Inputs Reference](../reference/inputs.md).

@@ -48,4 +48,4 @@ C4Container
 
 The pack version in `galaxio-pack.yaml` identifies the structure and defaults of the template files themselves, whereas Gatling, Picatinny, and plugin versions are template inputs injected into generated build files. Keeping them as overridable inputs lets teams adopt a new Gatling or plugin patch immediately via `--set` or `--values` without waiting for a new pack release, while still giving every fresh project a tested set of compatible defaults.
 
-For concrete file layouts and template commands, see [Templates and Pack Reference](../reference/templates.md). For the rationale behind coupled inputs, plugin defaults, and generated documentation blocks, see [About design decisions and pack invariants](design-decisions.md).
+For concrete file layouts and template commands, see [Templates and Pack Reference](../reference/templates.md). For the rationale behind coupled inputs, plugin defaults, `logback.xml`, and immutable pack tags, see [About design decisions and pack invariants](design-decisions.md).

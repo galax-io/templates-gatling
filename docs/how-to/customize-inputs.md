@@ -80,4 +80,4 @@ If you need to point a rendered project at a staging environment or adjust load 
     -Dintensity="120 rpm"
   ```
 
-For the full list of available inputs, defaults, and `simulation.conf` keys, see the [Template Inputs and Syntax Reference](../reference/inputs.md). For why `Package`/`PackagePath` and `Name`/`NameWord` are separate inputs, see [Design Decisions and Invariants](../explanation/design-decisions.md).
+For the full list of available inputs, defaults, and `simulation.conf` keys, see the [Template Inputs Reference](../reference/inputs.md). For why `Package`/`PackagePath` and `Name`/`NameWord` are separate inputs, see [Design Decisions and Invariants](../explanation/design-decisions.md).

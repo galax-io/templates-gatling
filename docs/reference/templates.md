@@ -58,7 +58,7 @@ Protocol builders and IDE runner files differ by language:
 
 - **Scala templates (`scala-sbt`, `scala-gradle`):**
   - `<NameWord>.scala` declares `package object <NameWord>` under `package <Package>` containing `httpProtocol` and enabled plugin protocols (`kafkaProtocol`, `jdbcProtocol`, `amqpProtocol`).
-  - `GatlingRunner.scala` provides a `main` entry point that runs `Debug` via `io.gatling.app.Gatling` with results folder `results` and launcher `sbt`.
+  - `GatlingRunner.scala` provides a `main` entry point that runs `Debug` via `io.gatling.app.Gatling` with results folder `results` and launcher `sbt` (`scala-sbt`) or `gradle` (`scala-gradle`).
   - `.scalafmt.conf` is included in the project root.
 - **Java templates (`java-maven`, `java-gradle`) and Kotlin templates (`kotlin-maven`, `kotlin-gradle`):**
   - `Performance.java` / `Performance.kt` under `package <Package>.<NameWord>` defines `httpProtocol` and enabled plugin protocols.
@@ -91,7 +91,7 @@ Under `<resourceRoot>`:
 | --- | --- |
 | `simulation.conf` | HOCON parameters (`baseUrl`, `baseAuthUrl`, `wsBaseUrl`, `intensity`, `stagesNumber`, `rampDuration`, `stageDuration`, `testDuration`, `pacing`, `scenarioName`, enabled plugin connection keys, `picatinny.startup.banner.enabled`, `picatinny.diagnostics.enabled`). |
 | `gatling.conf` | Gatling engine configuration with `gatling.data.writers = [console, file, graphite]` and Graphite host/port/prefix read from `GRAPHITE_HOST`, `GRAPHITE_PORT`, and `INFLUX_PREFIX`. |
-| `logback.xml` | SLF4J/Logback configuration with `NopStatusListener`, conditional `CONSOLE` (`CONSOLE_LOGGING=ON`), `ASYNC_FILE` (`FILE_LOGGING=ON`, writing `target/gatling-%d{yyyy-MM-dd}.%i.log`), `ASYNC_GELF` (`GRAYLOG_LOGGING=ON`), `ROOT_LOGGING_LEVEL` (default `ERROR`), and the `org.galaxio.gatling.diagnostics` logger bound to `BANNER` / `ASYNC_FILE` unless `CONSOLE_LOGGING` contains `OFF`. |
+| `logback.xml` | SLF4J/Logback configuration with `NopStatusListener`, conditional `CONSOLE` (`CONSOLE_LOGGING=ON`), `ASYNC_FILE` (`FILE_LOGGING=ON`, writing `target/gatling-%d{yyyy-MM-dd}.%i.log`), `ASYNC_GELF` (`GRAYLOG_LOGGING=ON`), `ROOT_LOGGING_LEVEL` (default `ERROR`), and the `org.galaxio.gatling.diagnostics` logger bound to `BANNER` (unless `CONSOLE_LOGGING` contains `OFF`) and `ASYNC_FILE` (when `FILE_LOGGING` contains `ON`). |
 
 ## Build and simulation commands
 

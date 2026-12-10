@@ -24,7 +24,7 @@ C4Context
   Rel(eng, cli, "Runs galaxio template init")
   Rel(cli, pack, "Downloads and renders template files")
   Rel(eng, targets, "Runs generated Gatling simulations against", "HTTP / Kafka / JDBC / AMQP")
-  Rel(targets, repos, "Generated build resolves dependencies from", "HTTPS")
+  Rel(eng, repos, "Generated build resolves dependencies from", "HTTPS")
   Rel(contrib, pack, "Validates with smoke and integration suites")
 ```
 

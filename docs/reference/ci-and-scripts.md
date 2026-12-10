@@ -17,7 +17,7 @@ Regenerates the four auto-generated sections in `README.md` from `galaxio-pack.y
 
 Validation rules enforced by the script:
 - All four sentinel pairs must exist exactly once in `README.md`.
-- Every shared input must have identical defaults across all templates that declare it.
+- Every shared input listed above must have identical defaults across all templates that declare it.
 - `GatlingGradlePluginVersion` must start with `<GatlingVersion>.`.
 
 ### `.github/scripts/check-template-version-bump.sh`
@@ -28,7 +28,7 @@ Compares `HEAD` against `BASE` (default `origin/main`) for changes under any ren
 | --- | --- |
 | `feat:` or `feat(<scope>):` | Minor bump (`new.minor > old.minor` with equal major) |
 | `fix:` or `fix(<scope>):` | Patch bump (`new.patch > old.patch` with equal major and minor) |
-| Any other prefix when template files changed | Fails (`version` must be bumped with a `feat` or `fix` prefix) |
+| Any other prefix when template files changed | Any changed valid `X.Y.Z` version (fails if unchanged or not valid semver) |
 | Newly renderable template | `templates[].version` must start at `0.1.0` |
 
 Also fails if tag `v<version>` already exists in git. Self-test suite: `.github/scripts/check-template-version-bump_test.sh`.

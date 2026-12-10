@@ -1,10 +1,8 @@
 # How to customize project identity and toolchain versions
 
-If you are scaffolding a Gatling project for an existing service, set your project coordinates, language version, and build-tool version at render time instead of editing generated files afterward.
-
 ## Set project name and package coordinates
 
-When your service name contains hyphens or spaces, or when you use your organization's Java/Scala/Kotlin package prefix, pass both halves of each coupled pair:
+When your service name contains hyphens or spaces, or when you use a custom package prefix, pass both halves of each coupled pair:
 
 ```bash
 galaxio template init gatling/scala-sbt \
@@ -20,7 +18,7 @@ galaxio template init gatling/scala-sbt \
 
 ## Pin language, build tool, and framework versions
 
-If your CI runners or target environment require specific JDK, Scala, Kotlin, Maven, Gradle, or Gatling versions, override the relevant inputs for your template:
+Override JDK, Scala, Kotlin, build tool, or Gatling versions for your template (all default version inputs are listed in [the compatibility tables](../../README.md#inputs)):
 
 ```bash
 galaxio template init gatling/java-maven \
@@ -28,18 +26,14 @@ galaxio template init gatling/java-maven \
   --set MavenVersion=3.9.16 \
   --set GatlingVersion=3.13.5 \
   --set GatlingPicatinnyVersion=1.25.0 \
-  --set Name=orders-api \
-  --set NameWord=ordersApi \
-  --set Package=org.example.perf \
-  --set PackagePath=org/example/perf \
   -d ./perf-tests
 ```
 
-If you are using a Gradle template (`scala-gradle`, `java-gradle`, or `kotlin-gradle`) and override `GatlingVersion`, set `GatlingGradlePluginVersion` to a compatible `io.gatling.gradle` release for that Gatling version.
+When overriding `GatlingVersion` in Gradle templates (`scala-gradle`, `java-gradle`, `kotlin-gradle`), also set `GatlingGradlePluginVersion` to a matching `io.gatling.gradle` release.
 
-## Reuse shared team defaults with a values file
+## Reuse shared defaults with `--values`
 
-If your team scaffolds multiple load-testing repositories with the same mirror-approved versions or load defaults, store them in a YAML file and pass `--values`:
+Store team-wide mirror versions or load defaults in a YAML file and pass `--values`; inline `--set` flags override `--values` entries:
 
 ```bash
 galaxio template init gatling/kotlin-gradle \
@@ -49,35 +43,13 @@ galaxio template init gatling/kotlin-gradle \
   -d ./checkout-perf
 ```
 
-Inline `--set` flags override entries in the `--values` file.
-
 ## Override load and target parameters at run time
 
-If you need to point a rendered project at a staging environment or adjust load without re-rendering, pass `-D<key>=<value>` JVM system properties when running a simulation:
+Override `simulation.conf` keys at run time via JVM `-D<key>=<value>` properties without re-rendering:
 
-- **sbt (`scala-sbt`):**
+```bash
+sbt -batch -DbaseUrl=https://staging.example.com -Dintensity="120 rpm" \
+  "Gatling/testOnly org.example.perf.ordersApi.Stability"
+```
 
-  ```bash
-  sbt -batch -DbaseUrl=https://staging.example.com -Dintensity="120 rpm" \
-    "Gatling/testOnly org.example.perf.ordersApi.Stability"
-  ```
-
-- **Maven (`java-maven`, `kotlin-maven`):**
-
-  ```bash
-  ./mvnw -q gatling:test \
-    -Dgatling.simulationClass=org.example.perf.ordersApi.Stability \
-    -DbaseUrl=https://staging.example.com \
-    -Dintensity="120 rpm"
-  ```
-
-- **Gradle (`scala-gradle`, `java-gradle`, `kotlin-gradle`):**
-
-  ```bash
-  ./gradlew --no-daemon gatlingRun \
-    --simulation=org.example.perf.ordersApi.Stability \
-    -DbaseUrl=https://staging.example.com \
-    -Dintensity="120 rpm"
-  ```
-
-For the full list of available inputs, defaults, and `simulation.conf` keys, see the [Template Inputs and Syntax Reference](../reference/inputs.md). For why `Package`/`PackagePath` and `Name`/`NameWord` are separate inputs, see [Design Decisions and Invariants](../explanation/design-decisions.md).
+Pass the same `-DbaseUrl=... -Dintensity=...` flags to `./mvnw -q gatling:test` or `./gradlew --no-daemon gatlingRun` (see [Build and simulation commands](../reference/templates.md#build-and-simulation-commands) and [`simulation.conf` inputs](../reference/inputs.md#runtime-simulation-and-logging-inputs-all-templates)).

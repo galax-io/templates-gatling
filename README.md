@@ -19,25 +19,12 @@ For a step-by-step walkthrough from installation to running the `Debug` simulati
 
 ## Documentation
 
-Full documentation lives under [`docs/`](docs/README.md), organized into four sections:
-
-- **[Tutorials](docs/tutorials/README.md)** — Guided, step-by-step lesson for scaffolding and running your first Gatling project.
-- **[How-to Guides](docs/how-to/README.md)** — Goal-oriented recipes for customizing inputs, enabling Kafka/JDBC/AMQP plugins, troubleshooting builds, and verifying templates locally.
-- **[Reference](docs/reference/README.md)** — Authoritative specifications for all six templates, every `galaxio-template.yaml` input, runtime configuration files, and CI/release scripts.
-- **[Explanation](docs/explanation/README.md)** — Architecture diagrams and design rationale behind coupled inputs, plugin defaults, logging, and immutable releases.
-
-## Templates
-
-| Name | Language | Build tool |
-| --- | --- | --- |
-| `scala-sbt` | Scala | sbt |
-| `scala-gradle` | Scala | Gradle |
-| `java-maven` | Java | Maven |
-| `java-gradle` | Java | Gradle |
-| `kotlin-maven` | Kotlin | Maven |
-| `kotlin-gradle` | Kotlin | Gradle |
-
-See [Templates and Pack Reference](docs/reference/templates.md) for generated project layouts, simulation classes, and build commands.
+- [Scaffold and run your first Gatling project](docs/tutorials/first-gatling-project.md) — install `galaxio`, render `scala-sbt`, and run `Debug`.
+- [Customize project identity and toolchain versions](docs/how-to/customize-inputs.md) — set `Name`/`NameWord`, `Package`/`PackagePath`, version pins, `--values`, and `-D` overrides.
+- [Test Kafka, PostgreSQL (JDBC), or RabbitMQ (AMQP) alongside HTTP](docs/how-to/enable-plugins.md) — enable plugin overlays, Avro serializers, and tune starter timeouts.
+- [Troubleshoot render and compilation errors](docs/how-to/troubleshoot-render-and-build.md) — fix package/identifier mismatches, mirror issues, and logging output.
+- [Generated project layout and commands reference](docs/reference/templates.md) — file layout, simulations (`Debug`, `Stability`, `MaxPerformance`), and sbt/Maven/Gradle commands.
+- [Simulation, plugin connection, and logging inputs reference](docs/reference/inputs.md) — `simulation.conf` keys, plugin connection settings, and `logback.xml` JVM properties.
 
 ## Compatibility
 
@@ -82,7 +69,7 @@ See [`galaxio-pack.yaml`](galaxio-pack.yaml) for the authoritative template vers
 
 ## Inputs
 
-Pass inputs with `--set Key=Value` or `--values <file>.yaml`. See [Template Inputs and Syntax Reference](docs/reference/inputs.md) for all runtime, simulation, and plugin connection inputs.
+Pass inputs with `--set Key=Value` or `--values <file>.yaml`. For generated project `simulation.conf`, plugin connection, and `logback.xml` keys not listed in the tables below, see [Simulation and logging inputs reference](docs/reference/inputs.md).
 
 ### Common inputs (all templates)
 
@@ -147,12 +134,8 @@ The JDBC overlay also pulls the PostgreSQL driver, pinned by `PostgresDriverVers
 `KafkaStreamsVersion` (`3.9.2`) — see the note below.
 <!-- inputs-plugins-end -->
 
-> **Note on Kafka and `packages.confluent.io`:** From `gatling-kafka-plugin` `1.3.0`, `kafka-clients` and `kafka-streams-scala` resolve from Maven Central. Generated Kafka builds still declare `https://packages.confluent.io/maven/` for `KafkaPluginVersion < 1.3.0` and optional Schema-Registry Avro serializers — see [How to test Kafka, PostgreSQL (JDBC), or RabbitMQ (AMQP) alongside HTTP](docs/how-to/enable-plugins.md) and [About design decisions and pack invariants](docs/explanation/design-decisions.md).
+> **Note on Kafka and `packages.confluent.io`:** From `gatling-kafka-plugin` `1.3.0`, `kafka-clients` and `kafka-streams-scala` resolve from Maven Central. Generated Kafka builds still declare `https://packages.confluent.io/maven/` for `KafkaPluginVersion < 1.3.0` and optional Schema-Registry Avro serializers — see [Test Kafka, PostgreSQL (JDBC), or RabbitMQ (AMQP) alongside HTTP](docs/how-to/enable-plugins.md).
 
-## Pack & Development
+## Contributing
 
-The pack manifest is [`galaxio-pack.yaml`](galaxio-pack.yaml).
-
-- **Local validation, smoke tests, and Docker integration tests:** see [How to verify template changes locally before opening a PR](docs/how-to/verify-templates-locally.md).
-- **Versioning, CI jobs, and tag-driven releases:** see [Scripts, CI Workflows, and Versioning Reference](docs/reference/ci-and-scripts.md).
-- **Render or build failures:** see [How to troubleshoot render and compilation errors](docs/how-to/troubleshoot-render-and-build.md).
+To modify templates, validate renders locally, or run smoke/integration suites, see [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -1,33 +1,8 @@
-# Templates and Pack Reference
+# Generated Project Layout and Commands Reference
 
-This page describes the `gatling` template pack manifest (`galaxio-pack.yaml`), the six renderable templates, and the layout and entry points of the projects they generate.
-
-## Pack manifest (`galaxio-pack.yaml`)
-
-| Field | Value |
-| --- | --- |
-| `apiVersion` | `galaxio.io/v1` |
-| `kind` | `TemplatePack` |
-| `name` | `gatling` |
-| `version` | `0.16.6` |
-| `description` | `Gatling performance testing templates` |
-
-Each entry under `templates` maps a template name to its version and directory:
-
-| Template | Version | Path | Language | Build tool |
-| --- | --- | --- | --- | --- |
-| `scala-sbt` | `0.4.1` | `scala-sbt` | Scala | sbt |
-| `scala-gradle` | `0.4.1` | `scala-gradle` | Scala | Gradle |
-| `java-maven` | `0.4.0` | `java-maven` | Java | Maven |
-| `java-gradle` | `0.4.0` | `java-gradle` | Java | Gradle |
-| `kotlin-maven` | `0.4.0` | `kotlin-maven` | Kotlin | Maven |
-| `kotlin-gradle` | `0.4.0` | `kotlin-gradle` | Kotlin | Gradle |
-
-All six template manifests declare `apiVersion: galaxio.io/v1`, `kind: Template`, and `engine: go-template`.
+Supported templates and current default versions live in the [README Compatibility table](../../README.md#version-table).
 
 ## Generated project structure
-
-Every template renders `files/` unconditionally and applies conditional plugin overlays under `plugins/kafka/`, `plugins/jdbc/`, and `plugins/amqp/` when the corresponding `*PluginEnabled` input evaluates to `"true"`.
 
 ### Build files and paths by template
 
@@ -44,7 +19,7 @@ The generated project `version` in every build descriptor is `0.1.0`.
 
 ### Generated source files
 
-In the source root `<sourceRoot>/<PackagePath>/<NameWord>/`, every template renders:
+Under `<sourceRoot>/<PackagePath>/<NameWord>/`, every template renders:
 
 | File | Role |
 | --- | --- |
@@ -54,26 +29,20 @@ In the source root `<sourceRoot>/<PackagePath>/<NameWord>/`, every template rend
 | `cases/HttpActions.<ext>` | HTTP `GET /` action expecting status `200`. |
 | `scenarios/HttpScenario.<ext>` | `Http Scenario` executing `HttpActions`. |
 
-Protocol builders and IDE runner files differ by language:
+Protocol builders and IDE runners differ by language:
 
-- **Scala templates (`scala-sbt`, `scala-gradle`):**
-  - `<NameWord>.scala` declares `package object <NameWord>` under `package <Package>` containing `httpProtocol` and enabled plugin protocols (`kafkaProtocol`, `jdbcProtocol`, `amqpProtocol`).
-  - `GatlingRunner.scala` provides a `main` entry point that runs `Debug` via `io.gatling.app.Gatling` with results folder `results` and launcher `sbt` (`scala-sbt`) or `gradle` (`scala-gradle`).
-  - `.scalafmt.conf` is included in the project root.
-- **Java templates (`java-maven`, `java-gradle`) and Kotlin templates (`kotlin-maven`, `kotlin-gradle`):**
-  - `Performance.java` / `Performance.kt` under `package <Package>.<NameWord>` defines `httpProtocol` and enabled plugin protocols.
+- **Scala (`scala-sbt`, `scala-gradle`):** `<NameWord>.scala` declares `package object <NameWord>` under `package <Package>` with `httpProtocol` and enabled plugin protocols; `GatlingRunner.scala` provides a `main` entry point running `Debug`; `.scalafmt.conf` is placed in the project root.
+- **Java (`java-maven`, `java-gradle`) and Kotlin (`kotlin-maven`, `kotlin-gradle`):** `Performance.java` / `Performance.kt` under `package <Package>.<NameWord>` defines `httpProtocol` and enabled plugin protocols.
 
 ### Conditional plugin overlay files
 
-When enabled, each plugin overlay adds one action file under `cases/` and one scenario file under `scenarios/`:
+When `<Plugin>PluginEnabled=true`, the corresponding overlay adds files and protocol builders (`false` omits both files and dependencies):
 
 | Plugin | Enable input | Overlay files added | Protocol builder added |
 | --- | --- | --- | --- |
 | Kafka | `KafkaPluginEnabled` | `cases/KafkaActions.<ext>`, `scenarios/KafkaScenario.<ext>` | `kafkaProtocol` |
 | JDBC | `JdbcPluginEnabled` | `cases/JdbcActions.<ext>`, `scenarios/JdbcScenario.<ext>` | `jdbcProtocol` |
 | AMQP | `AmqpPluginEnabled` | `cases/AmqpActions.<ext>`, `scenarios/AmqpScenario.<ext>` | `amqpProtocol` |
-
-When a `*PluginEnabled` input is `"false"` (the default), those overlay files and their build dependencies are omitted from the rendered project.
 
 ## Generated simulation behavior
 
@@ -89,9 +58,9 @@ Under `<resourceRoot>`:
 
 | File | Contents |
 | --- | --- |
-| `simulation.conf` | HOCON parameters (`baseUrl`, `baseAuthUrl`, `wsBaseUrl`, `intensity`, `stagesNumber`, `rampDuration`, `stageDuration`, `testDuration`, `pacing`, `scenarioName`, enabled plugin connection keys, `picatinny.startup.banner.enabled`, `picatinny.diagnostics.enabled`). |
-| `gatling.conf` | Gatling engine configuration with `gatling.data.writers = [console, file, graphite]` and Graphite host/port/prefix read from `GRAPHITE_HOST`, `GRAPHITE_PORT`, and `INFLUX_PREFIX`. |
-| `logback.xml` | SLF4J/Logback configuration with `NopStatusListener`, conditional `CONSOLE` (`CONSOLE_LOGGING=ON`), `ASYNC_FILE` (`FILE_LOGGING=ON`, writing `target/gatling-%d{yyyy-MM-dd}.%i.log`), `ASYNC_GELF` (`GRAYLOG_LOGGING=ON`), `ROOT_LOGGING_LEVEL` (default `ERROR`), and the `org.galaxio.gatling.diagnostics` logger bound to `BANNER` (unless `CONSOLE_LOGGING` contains `OFF`) and `ASYNC_FILE` (when `FILE_LOGGING` contains `ON`). |
+| `simulation.conf` | HOCON settings (`baseUrl`, `baseAuthUrl`, `wsBaseUrl`, load parameters, enabled plugin keys, banner/diagnostics toggles). See [Simulation inputs](inputs.md#runtime-simulation-and-logging-inputs-all-templates). |
+| `gatling.conf` | `gatling.data.writers = [console, file, graphite]`, reading Graphite connection settings from `GRAPHITE_HOST`, `GRAPHITE_PORT`, and `INFLUX_PREFIX`. |
+| `logback.xml` | Console, rolling file (`target/gatling-%d{yyyy-MM-dd}.%i.log`), GELF appenders, and `org.galaxio.gatling.diagnostics` logger controlled via JVM properties/env vars (see [Runtime Logback properties](inputs.md#runtime-logback-properties)). |
 
 ## Build and simulation commands
 
@@ -100,7 +69,3 @@ Under `<resourceRoot>`:
 | sbt (`scala-sbt`) | `sbt -batch Gatling/compile` | `sbt -batch "Gatling/testOnly <Package>.<NameWord>.Debug"` |
 | Maven (`java-maven`, `kotlin-maven`) | `./mvnw -q test-compile` | `./mvnw -q gatling:test -Dgatling.simulationClass=<Package>.<NameWord>.Debug` |
 | Gradle (`scala-gradle`, `java-gradle`, `kotlin-gradle`) | `./gradlew --no-daemon gatlingClasses` | `./gradlew --no-daemon gatlingRun --simulation=<Package>.<NameWord>.Debug` |
-
-All templates configure `org.codehaus.janino:janino:3.1.12` so Logback `<if>` conditions evaluate at runtime.
-
-For input signatures and defaults, see [Template Inputs Reference](inputs.md). For instructions on enabling plugins or troubleshooting renders, see [How-to Guides](../how-to/README.md).

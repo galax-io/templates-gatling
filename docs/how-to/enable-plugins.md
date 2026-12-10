@@ -40,4 +40,4 @@ Before running sustained load against a real broker or database, adjust these se
 - **Java (`java-maven`, `java-gradle`):** `src/<test|gatling>/java/<PackagePath>/<NameWord>/Performance.java`
 - **Kotlin (`kotlin-maven`, `kotlin-gradle`):** `src/<test|gatling>/kotlin/<PackagePath>/<NameWord>/Performance.kt`
 
-For all plugin inputs, defaults, and overlay file paths, see the [Template Inputs and Syntax Reference](../reference/inputs.md) and [Templates and Pack Reference](../reference/templates.md). For why starter timeouts and the Confluent repository behave this way, see [Design Decisions and Invariants](../explanation/design-decisions.md).
+For all plugin inputs, defaults, and overlay file paths, see the [Template Inputs Reference](../reference/inputs.md) and [Templates and Pack Reference](../reference/templates.md). For why starter timeouts and the Confluent repository behave this way, see [Design Decisions and Invariants](../explanation/design-decisions.md).

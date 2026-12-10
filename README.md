@@ -82,7 +82,7 @@ See [`galaxio-pack.yaml`](galaxio-pack.yaml) for the authoritative template vers
 
 ## Inputs
 
-Pass inputs with `--set Key=Value` or `--values <file>.yaml`. See [Template Inputs and Syntax Reference](docs/reference/inputs.md) for all runtime, simulation, and plugin connection inputs.
+Pass inputs with `--set Key=Value` or `--values <file>.yaml`. See [Template Inputs Reference](docs/reference/inputs.md) for all runtime, simulation, and plugin connection inputs.
 
 ### Common inputs (all templates)
 

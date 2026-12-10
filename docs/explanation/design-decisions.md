@@ -22,6 +22,12 @@ The repository declaration remains in the generated build files for two downstre
 
 ## Why `logback.xml` binds `org.galaxio.gatling.diagnostics` with Janino
 
-Since `gatling-picatinny` `1.23.0`, the startup banner and JVM diagnostics are emitted through the SLF4J logger `org.galaxio.gatling.diagnostics` instead of `stdout`, and Picatinny ships no `logback.xml` of its own. Because generated projects set the root Logback level to `ERROR` by default to keep high-load runs quiet, `logback.xml` binds `org.galaxio.gatling.diagnostics` at `INFO` and uses `org.codehaus.janino:janino` for conditional `<if>` toggling via `CONSOLE_LOGGING`, `FILE_LOGGING`, and `GRAYLOG_LOGGING`.
+Since `gatling-picatinny` `1.23.0`, the startup banner and JVM diagnostics are emitted through the SLF4J logger `org.galaxio.gatling.diagnostics` instead of `stdout`, and Picatinny ships no `logback.xml` of its own. Because generated projects set the root Logback level to `ERROR` by default to keep high-load runs quiet, omitting an explicit `INFO` logger binding for `org.galaxio.gatling.diagnostics` would swallow the banner and diagnostics even when `DiagnosticsEnabled=true`.
+
+At the same time, `logback.xml` uses `<if>` blocks so `CONSOLE_LOGGING`, `FILE_LOGGING`, and `GRAYLOG_LOGGING` can be toggled without editing XML. Because Logback rejects nested `<if>` elements inside `<logger>` and prints internal status warnings when conditional blocks are evaluated, `logback.xml` registers `NopStatusListener`, splits the logger combinations into top-level `<if>` branches, and depends on `org.codehaus.janino:janino` so conditional evaluation works across sbt, Maven, and Gradle.
+
+## Why pack releases are immutable tags
+
+`galaxio-cli` resolves a pack's `version` field directly to a release tag `vX.Y.Z` and downloads that archive. Keeping published release tags immutable ensures that a pinned pack version always renders identical files across builds and environments, rather than silently changing under an existing version string.
 
 For exact input definitions, see [Template Inputs Reference](../reference/inputs.md).

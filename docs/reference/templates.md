@@ -1,33 +1,10 @@
 # Templates and Pack Reference
 
-This page describes the `gatling` template pack manifest (`galaxio-pack.yaml`), the six renderable templates, and the layout and entry points of the projects they generate.
-
-## Pack manifest (`galaxio-pack.yaml`)
-
-| Field | Value |
-| --- | --- |
-| `apiVersion` | `galaxio.io/v1` |
-| `kind` | `TemplatePack` |
-| `name` | `gatling` |
-| `version` | `0.16.6` |
-| `description` | `Gatling performance testing templates` |
-
-Each entry under `templates` maps a template name to its version and directory:
-
-| Template | Version | Path | Language | Build tool |
-| --- | --- | --- | --- | --- |
-| `scala-sbt` | `0.4.1` | `scala-sbt` | Scala | sbt |
-| `scala-gradle` | `0.4.1` | `scala-gradle` | Scala | Gradle |
-| `java-maven` | `0.4.0` | `java-maven` | Java | Maven |
-| `java-gradle` | `0.4.0` | `java-gradle` | Java | Gradle |
-| `kotlin-maven` | `0.4.0` | `kotlin-maven` | Kotlin | Maven |
-| `kotlin-gradle` | `0.4.0` | `kotlin-gradle` | Kotlin | Gradle |
-
-All six template manifests declare `apiVersion: galaxio.io/v1`, `kind: Template`, and `engine: go-template`.
+This page describes the six renderable templates in the `gatling` pack (`scala-sbt`, `scala-gradle`, `java-maven`, `java-gradle`, `kotlin-maven`, `kotlin-gradle`) and the layout and entry points of the projects they generate. For current pack and template versions, see the [README Compatibility table](../../README.md#version-table).
 
 ## Generated project structure
 
-Every template renders `files/` unconditionally and applies conditional plugin overlays under `plugins/kafka/`, `plugins/jdbc/`, and `plugins/amqp/` when the corresponding `*PluginEnabled` input evaluates to `"true"`.
+Every template renders base project files and applies conditional overlays under `plugins/kafka/`, `plugins/jdbc/`, and `plugins/amqp/` when the corresponding `*PluginEnabled` input evaluates to `"true"`.
 
 ### Build files and paths by template
 

@@ -14,15 +14,15 @@ Start here if you are scaffolding your first Gatling project with `galaxio` and 
 
 ### How-to guides (goal-oriented)
 
-Use these recipes when you already have a goal in mind—customizing package coordinates, enabling protocol plugins, validating template changes, or fixing build errors.
+Use these recipes when you already have a goal in mind—customizing package coordinates, enabling protocol plugins, or fixing build errors.
 
-- [How-to guides overview](how-to/README.md) — task-focused guides for users and pack contributors
+- [How-to guides overview](how-to/README.md) — task-focused guides for rendering and configuring projects
 
 ### Reference (information-oriented)
 
-Look up exact template names, pack versions, Go template inputs, simulation defaults, and CI scripts without step-by-step prose.
+Look up exact template names, versions, inputs, and simulation defaults without step-by-step prose.
 
-- [Reference overview](reference/README.md) — authoritative lookup tables for the pack, manifests, and repository automation
+- [Reference overview](reference/README.md) — authoritative lookup tables for the pack, templates, and inputs
 
 ### Explanation (understanding-oriented)
 

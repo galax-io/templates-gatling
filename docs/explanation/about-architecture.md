@@ -16,42 +16,32 @@ At render time, `galaxio-cli` reads the pack manifest (`galaxio-pack.yaml`) and 
 C4Context
   title System Context — templates-gatling
   Person(eng, "Performance Engineer", "Scaffolds and runs Gatling load tests for services")
-  Person(contrib, "Pack Maintainer", "Updates templates, plugin defaults, and releases")
   System(pack, "templates-gatling", "Six Gatling project templates and Kafka/JDBC/AMQP overlays")
-  System_Ext(cli, "galaxio-cli", "Renders galaxio.io/v1 packs using Go text/template")
+  System_Ext(cli, "galaxio-cli", "Renders galaxio.io/v1 packs into standalone projects")
   System_Ext(repos, "Artifact Repositories", "Maven Central and packages.confluent.io hosting Gatling, Picatinny, and plugins")
   System_Ext(targets, "Target Infrastructure", "HTTP services, Kafka, PostgreSQL, and AMQP systems under test")
   Rel(eng, cli, "Runs galaxio template init")
   Rel(cli, pack, "Downloads and renders template files")
   Rel(eng, targets, "Runs generated Gatling simulations against", "HTTP / Kafka / JDBC / AMQP")
   Rel(eng, repos, "Generated build resolves dependencies from", "HTTPS")
-  Rel(contrib, pack, "Validates with smoke and integration suites")
 ```
 
-## Runtime and verification containers
+## Runtime project structure
 
-Inside a rendered project, Gatling simulations delegate protocol setup to `gatling-picatinny`, which reads HOCON configuration from `simulation.conf` (with `-D` JVM overrides) and emits startup banners and JVM diagnostics through SLF4J (`org.galaxio.gatling.diagnostics`). Because generated projects only prove their worth when compiled and executed, CI and local integration checks pair the rendered `scala-sbt` project with containerized WireMock, PostgreSQL, RabbitMQ, and Redpanda instances rather than mocking transport layers.
+Inside a rendered project, Gatling simulations delegate protocol setup to `gatling-picatinny`, which reads HOCON configuration from `simulation.conf` (with `-D` JVM overrides) and emits startup banners and JVM diagnostics through SLF4J (`org.galaxio.gatling.diagnostics`).
 
 ```mermaid
 C4Container
-  title Container — Rendered Gatling Project and Verification Stack
+  title Container — Rendered Gatling Project
   Person(eng, "Performance Engineer", "Runs Debug, Stability, or MaxPerformance simulations")
   Container_Boundary(proj, "Rendered Gatling Project") {
     Container(sims, "Simulations & Scenarios", "Gatling / Picatinny (Scala, Java, or Kotlin)", "Executes HTTP and optional Kafka, JDBC, and AMQP workloads")
     Container(cfg, "HOCON & Logback Config", "simulation.conf, gatling.conf, logback.xml", "Provides runtime parameters, data writers, and banner logging")
   }
-  Container_Boundary(stack, "Verification & Target Stack") {
-    Container(wiremock, "WireMock", "wiremock/wiremock:3.10.0", "Serves catch-all HTTP 200 responses for smoke and integration runs")
-    ContainerDb(postgres, "PostgreSQL", "postgres:16-alpine", "Receives JDBC DDL/query traffic")
-    Container(rabbitmq, "RabbitMQ", "rabbitmq:3-management-alpine", "Receives AMQP messages")
-    Container(redpanda, "Redpanda", "redpandadata/redpanda:v24.3.1", "Receives Kafka topic messages")
-  }
+  System_Ext(targets, "Target Systems", "HTTP services, Kafka, PostgreSQL, and AMQP brokers under test")
   Rel(eng, sims, "Invokes via sbt, Maven, or Gradle")
   Rel(sims, cfg, "Reads settings and logging rules from")
-  Rel(sims, wiremock, "Sends HTTP requests to", "HTTP")
-  Rel(sims, postgres, "Executes SQL statements on", "JDBC")
-  Rel(sims, rabbitmq, "Publishes messages to", "AMQP")
-  Rel(sims, redpanda, "Produces records to", "Kafka")
+  Rel(sims, targets, "Drives load against", "HTTP / Kafka / JDBC / AMQP")
 ```
 
 ## Why runtime libraries stay decoupled from pack releases

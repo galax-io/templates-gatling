@@ -22,8 +22,8 @@ For a step-by-step walkthrough from installation to running the `Debug` simulati
 Full documentation lives under [`docs/`](docs/README.md), organized into four sections:
 
 - **[Tutorials](docs/tutorials/README.md)** — Guided, step-by-step lesson for scaffolding and running your first Gatling project.
-- **[How-to Guides](docs/how-to/README.md)** — Goal-oriented recipes for customizing inputs, enabling Kafka/JDBC/AMQP plugins, troubleshooting builds, and verifying templates locally.
-- **[Reference](docs/reference/README.md)** — Authoritative specifications for all six templates, every `galaxio-template.yaml` input, runtime configuration files, and CI/release scripts.
+- **[How-to Guides](docs/how-to/README.md)** — Goal-oriented recipes for customizing inputs, enabling Kafka/JDBC/AMQP plugins, and [troubleshooting render and compilation errors](docs/how-to/troubleshoot-render-and-build.md).
+- **[Reference](docs/reference/README.md)** — Authoritative specifications for all six templates, inputs, and runtime configuration files.
 - **[Explanation](docs/explanation/README.md)** — Architecture diagrams and design rationale behind coupled inputs, plugin defaults, logging, and immutable releases.
 
 ## Templates
@@ -149,10 +149,6 @@ The JDBC overlay also pulls the PostgreSQL driver, pinned by `PostgresDriverVers
 
 > **Note on Kafka and `packages.confluent.io`:** From `gatling-kafka-plugin` `1.3.0`, `kafka-clients` and `kafka-streams-scala` resolve from Maven Central. Generated Kafka builds still declare `https://packages.confluent.io/maven/` for `KafkaPluginVersion < 1.3.0` and optional Schema-Registry Avro serializers — see [How to test Kafka, PostgreSQL (JDBC), or RabbitMQ (AMQP) alongside HTTP](docs/how-to/enable-plugins.md) and [About design decisions and pack invariants](docs/explanation/design-decisions.md).
 
-## Pack & Development
+## Contributing
 
-The pack manifest is [`galaxio-pack.yaml`](galaxio-pack.yaml).
-
-- **Local validation, smoke tests, and Docker integration tests:** see [How to verify template changes locally before opening a PR](docs/how-to/verify-templates-locally.md).
-- **Versioning, CI jobs, and tag-driven releases:** see [Scripts, CI Workflows, and Versioning Reference](docs/reference/ci-and-scripts.md).
-- **Render or build failures:** see [How to troubleshoot render and compilation errors](docs/how-to/troubleshoot-render-and-build.md).
+To modify templates, validate renders locally, or run smoke and integration suites, see [CONTRIBUTING.md](CONTRIBUTING.md).

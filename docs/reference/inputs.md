@@ -1,6 +1,6 @@
-# Template Inputs and Syntax Reference
+# Template Inputs Reference
 
-This page lists every input declared in `*/galaxio-template.yaml`, along with template placeholder syntax and conditional overlay evaluation. All inputs have `type: string`.
+This page lists every user-facing input supported across the six `gatling` templates, along with starter plugin settings and runtime Logback properties. All inputs have `type: string`.
 
 ## Project and package inputs (all templates)
 
@@ -99,29 +99,6 @@ Set in `<NameWord>.scala` / `Performance.java` / `Performance.kt` when a plugin 
 | AMQP | `replyTimeout` | `10000` ms (`10 seconds`) |
 | AMQP | `consumerThreadsCount` | `1` |
 | AMQP | Delivery mode | Persistent (`usePersistentDeliveryMode`) |
-
-## Template engine and placeholder syntax
-
-Every template manifest declares `engine: go-template`. `galaxio-cli` evaluates Go `text/template` expressions in:
-
-- **File paths:** e.g. `files/src/test/scala/{{ .PackagePath }}/{{ .NameWord }}/Debug.scala`
-- **File contents:** e.g. `{{ .Name }}`, `{{ .Package }}`, and conditional blocks `{{- if eq .KafkaPluginEnabled "true" }}...{{- end }}`
-- **Overlay rules in `galaxio-template.yaml`:**
-
-```yaml
-files:
-  - from: files
-    to: .
-  - from: plugins/kafka
-    to: .
-    if: '{{ .KafkaPluginEnabled }}'
-  - from: plugins/jdbc
-    to: .
-    if: '{{ .JdbcPluginEnabled }}'
-  - from: plugins/amqp
-    to: .
-    if: '{{ .AmqpPluginEnabled }}'
-```
 
 ## Runtime Logback properties
 

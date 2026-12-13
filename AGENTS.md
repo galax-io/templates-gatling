@@ -4,19 +4,25 @@ Gatling performance testing template pack for galaxio CLI (Go template engine, G
 
 CLI repo: https://github.com/galax-io/galaxio-cli (`cmd/galaxio/template.go` — how `init` resolves pack → renders `files/` → merges plugin overlays)
 
-**Constitution:** the principles of this repository are in `.specify/memory/constitution.md`; where they conflict with this file, the constitution wins.
+## Role
+
+Principal Engineer: Gatling in Scala, Java and Kotlin, sbt, Maven and Gradle, galaxio template packs. The principles of this repository are in `.specify/memory/constitution.md`.
+
+## Stack
+
+Gatling 3.13.x with gatling-picatinny; Scala 2.13, Java 17, Kotlin 2.x; sbt, Maven and Gradle; templates rendered by the galaxio CLI's `go-template` engine; bash scripts under `.github/scripts/`; Docker Compose services (WireMock, Postgres, RabbitMQ, Redpanda) for integration.
 
 ## Commands
 
 ```bash
-# format  scripts/install-hooks.sh once per clone (brew install lefthook shfmt); the hook runs lefthook.yml, CI checks the same
-# Local setup: register local pack (once per working copy), render a project.
-galaxio template configure --registry "local:$(pwd)"
-galaxio template init "gatling/scala-sbt" --destination ./out \
-  --values .github/template-smoke-values.yaml --set KafkaPluginEnabled=true
+# hooks        scripts/install-hooks.sh once per clone (brew install lefthook shfmt); the hook runs lefthook.yml, CI checks the same
+# test         rc=0; for t in scripts/*_test.sh .githooks/*_test.sh .github/scripts/*_test.sh; do bash "$t" || rc=1; done; [ "$rc" = 0 ]
+# validate     galaxio template validate local:.
+# versioning   bash .github/scripts/check-template-version-bump.sh      # compares with origin/main
+# readme       bash .github/scripts/update-readme-compat.sh             # regenerates the README blocks
 
-# Versioning gate: feat→minor, fix→patch. Run before committing.
-bash .github/scripts/check-template-version-bump.sh
+# Render: point a temporary registry at this copy (CONTRIBUTING.md, "Validate pack rendering locally"), then
+galaxio template init gatling/scala-sbt -d <dir> --values .github/template-smoke-values.yaml --set KafkaPluginEnabled=true
 
 # Smoke: render template, verify expected files, run Debug simulation vs WireMock (Docker + galaxio on PATH).
 bash .github/scripts/run-template-smoke.sh scala-sbt   # any of the 6 template names
@@ -26,88 +32,37 @@ bash .github/scripts/run-template-smoke.sh scala-sbt   # any of the 6 template n
 docker compose -f .github/integration/docker-compose.yml up -d --wait
 bash .github/scripts/run-integration-test.sh kafka   # or: jdbc | amqp
 docker compose -f .github/integration/docker-compose.yml down
-
-# Release: v* tag triggers CI — validates tag is on main or release/* branch,
-# tag == galaxio-pack.yaml version, then creates GitHub release.
-# One release/X.Y branch per minor (e.g. release/0.15). Never delete a released tag.
-# Patch on existing minor:
-git checkout release/0.15 && git cherry-pick <sha>
-# bump galaxio-pack.yaml version, then:
-git tag v0.15.1 && git push origin release/0.15 v0.15.1
-# New minor/major — cut branch from main, tag:
-git checkout -b release/0.16 main && git push -u origin release/0.16
-git tag v0.16.0 && git push origin v0.16.0
 ```
+
+A change is done when the tests above pass and the jobs of `lefthook.yml`, the formatters and linters, find nothing; run them by hand where the hook does not run. The `# release-check` lines are what the release checks besides: run one when the change touches what it checks.
+
+## Structure
+
+`galaxio-pack.yaml` -> the pack and template versions; `<template>/galaxio-template.yaml` -> inputs and `files:`; `<template>/files/` -> the base project; `<template>/plugins/{kafka,jdbc,amqp}/` -> overlays; `.github/scripts/` -> version-bump checker with its test, README generator, smoke and integration runners; `.github/integration/` -> services; `docs/`, `CONTRIBUTING.md` -> user and contributor docs.
+
+## Architecture
+
+`galaxio template init` resolves a pack version to the release tagged `v<version>`, renders a template's `files/` and merges the overlays its inputs enable. A change under a template's path bumps the pack version and each changed template's version; the versioning check reads the subject of the last commit, where `feat` means a minor bump and `fix` a patch.
+
+## Test Model
+
+The test rules are the constitution's Principle IV; this is how each layer runs.
+
+| Layer | What it covers | Run |
+|---|---|---|
+| scripts | the version-bump checker, git hook and kit check, hermetic bash suites | the `# test` line |
+| pack | the manifests | `galaxio template validate local:.` |
+| smoke | each template rendered (default, override, Kafka), compiled, `Debug` run against WireMock (Docker) | `bash .github/scripts/run-template-smoke.sh <template>` |
+| integration | plugin overlays against real Postgres, RabbitMQ and Redpanda (Docker) | `bash .github/scripts/run-integration-test.sh <plugin>` |
 
 ## Boundaries
 
-**Always:** bump pack version and all template versions on every change, keep `.github/template-smoke-values.yaml` in sync with new default versions, use semantic commit prefixes (`feat:` → minor, `fix:` → patch).
+**Always:** preserve backward compat for published public APIs and any downstream consumers. `galaxio-pack.yaml` and the template manifests = dependency truth, `.github/workflows/` = CI/release truth. Keep `.github/template-smoke-values.yaml` in step with new default versions.
 
-**Ask first:** new template, new plugin overlay, release workflow changes.
+**Ask first**, when the task or its spec does not already say so: a new or upgraded dependency, a breaking change of a published API or a serialized format, a change of how a release is built or published, a licence change, a new template or plugin overlay. Others depend on these, and a published version cannot be taken back. With no one to answer, leave that part undone and say so in the answer.
 
-**Never:** force-push or commit to `main`, rename/remove existing inputs, commit broken templates, use versions not on Maven Central in `template-smoke-values.yaml`.
+**Never:** rename or remove existing inputs; commit broken templates; use versions not on Maven Central in `template-smoke-values.yaml`.
 
-## Feature milestones (ALWAYS)
+## Release
 
-A feature is an issue in `galax-io/galaxio-sdlc-backlog`. It belongs to exactly one backlog milestone whose description has the line `Release: business`: that milestone is its release.
-
-- **Trunk-based.** `main` is the trunk: every PR, a feature's, a fix, a bot's or CI, is opened into `main` from a short-lived branch. Unfinished behaviour is not merged or stays behind a flag. The PR of a feature writes `Part of galax-io/galaxio-sdlc-backlog#<feature>`, which records it in the feature.
-- **Work enters through the backlog.** A bug, an audit finding or a request is not worked on until it belongs to a feature: grouped into one or given one. An issue from outside stays in its repository and carries the label `status:needs-feature` until it is linked to a feature in the backlog.
-- **Release.** The backlog's `scripts/release-build.sh <release>` gives this repository the next minor, `vX.Y.0`, when a PR of a feature of the release was merged into `main` after its last tag, and runs the phase `prepare` in every such repository: `release/X.Y.0` is cut from `main` and this repository's checks run on it. The version carries all of `main`; without such a PR this repository gets no version, and its commits go out with the next release that touches it. Only when every repository is green does it run `publish` everywhere: the tag is set on the head `prepare` checked and the GitHub Release is made; `main` is not touched and the branch stays. A red check in one repository publishes nothing anywhere. The backlog's release of the milestone lists each repository's version and links its GitHub Release.
-- **Patch.** A fix of a released version is a PR into `main` first, then `git cherry-pick -x` onto `release/X.Y.0` by a PR into that branch; `prepare` and `publish` with `vX.Y.Z` tag it there. A release branch is never merged into `main`.
-- **Feature done.** The feature's documents PR in the backlog writes `Closes galax-io/galaxio-sdlc-backlog#<feature>` and is merged last; the work's PRs here write `Part of`.
-- **Published releases are not edited.** A fix after the release is a patch on the release branch or the next release; a tag is never moved.
-
-## Labels (ALWAYS)
-
-One label scheme for every repository of the organization: `scripts/labels.json` in `galax-io/galaxio-sdlc-backlog`. A label says what the milestone and the feature link do not: the kind of work, its topic, how bad it is, where it stands.
-
-- **Names.** Every label is `group:value`. Labels a tool owns (GitHub's `good first issue` and `help wanted`, Dependabot's, and those code reads, listed as `reserved`) are left alone.
-- **Exactly one `type:*` on every open issue:** `bug`, `enhancement`, `docs`, `maintenance`, `question`; in the backlog `type:feature` (an issue of a business milestone) or `type:standing` (the standing feature of an older milestone). An issue without a type is not triaged.
-- **At most one each:** `severity:*` (`critical`, `high`, `medium`, `low`: the impact, not the order of work), `status:*` (`needs-triage`, `needs-info`, `needs-feature`, `ready-for-agent`, `ready-for-human`, `blocked`), `tier:*`.
-- **Any number:** `area:*` (topics shared by every repository), `module:*` (parts of one repository, declared in the scheme), `source:external`, `source:audit`.
-- **Not labels.** The order of work is the milestone: no `priority:*`. The feature is the `Part of` link: no `feature:*`. A rejected or duplicate issue is closed with that reason and a comment: no `wontfix`, `invalid`, `duplicate`.
-- **The engine's labels** `sdlc:*` live in the backlog: only the engine sets `sdlc:gate`, `sdlc:done` and `sdlc:failed`. The label of a run's workflow, `workflow:<pipeline name>`, is the maintainer's to set, at most one on an intent; the engine never sets or removes it.
-- **A new label is a change to the scheme**, a PR to `scripts/labels.json`, not a label made in one repository. `scripts/sync-labels.sh` applies the scheme; `--check` lists what breaks it.
-
-## Task number (ALWAYS)
-
-A task of the backlog has one number across the organization: `BCKLG-<N>`, where `<N>` is its issue number in `galax-io/galaxio-sdlc-backlog`. It is the only number a spec gets, and it names the task wherever `#N` alone would be read as an issue or PR of another repository.
-
-- **Spec.** Its directory is `specs/BCKLG-<N>-<name>/`, `<N>` its main task. Its `spec.md`, `plan.md` and `tasks.md` carry the line `**Задачи**: BCKLG-<N>[, BCKLG-<M>…]` under the title, or `**Tasks**: …` in a repository whose files are English only, read alike: every task it carries, the main one first. A task has one spec: before writing one, find the spec whose tasks line names the task, check it against the task as its issue says now, and update it rather than write another. A spec directory from before the number keeps its name.
-- **Branch.** A task's documents branch in the backlog is `spec/BCKLG-<N>-<name>`, whether made by hand or by the engine, which works on it and opens no other branch in the backlog; the engine's run is `BCKLG-<N>-<time>`, and its branches in the code repositories are `sdlc/BCKLG-<N>-<time>`.
-- **Commit.** A commit that does a task's work carries the trailer `Refs: BCKLG-<N>`; its subject stays a Conventional Commit.
-- **PR.** Its body carries the line `Refs: BCKLG-<N>` beside `Part of galax-io/galaxio-sdlc-backlog#<N>`, or beside `Closes galax-io/galaxio-sdlc-backlog#<N>` in the task's documents PR.
-- **Checked.** The backlog's `scripts/check-linkage.sh --specs` checks every spec there.
-
-## Agents & Models (ALWAYS)
-
-Route work by the reasoning it needs, not by habit; parallelize only where agents would not rebuild the same context. Every model is the newest of its class that the accounts can run; an older one is never used.
-
-| Tier | Claude (effort) | Codex (effort) | Google (effort) | Work |
-|---|---|---|---|---|
-| deep | `claude-opus-5-5` (xhigh) | `gpt-6.2-sol` (xhigh) | `gemini-4-neon` (xhigh) | complex code, review and verification (every critic), research, root-cause analysis, specs/plans, architecture |
-| light | `claude-sonnet-5-5` (high) | `gpt-6.1-terra` (high) | `gemini-4-hydrogen` (high) | simpler work a plan already spells out: task/issue generation, mechanical infra (CI config, version pins, renames, doc fixes) |
-| trivial | `claude-haiku-5-5` (high) | `gpt-6-luna` (high) | `gemini-4-hydrogen` (low) | very simple edits, gathering context, finding files, bookkeeping |
-| exceptional | `claude-fable-5-2` (medium) | `gpt-6.2-astra` (xhigh) | `gemini-4-carbon` (xhigh) | only when the maintainer names the chosen model for a task; no automatic selection or vendor fallback |
-
-- **Newest only.**
-  - When a newer model of a class appears, this table and every pin of it move to it in the same change: `.claude/settings.json`, `.claude/agents/`, and any code that routes models.
-  - Terra stays at 6.1 and Luna at 6 because Codex refuses `gpt-6.2-terra` and `gpt-6.2-luna` to a ChatGPT account.
-  - `gpt-6.2-sol` and `gpt-6.2-astra` need Codex CLI 0.167.2 or later (0.165 refuses them); `gpt-6.1-terra` needs 0.159 or later.
-  - Claude Code's own aliases and its background model are pinned to the table in `.claude/settings.json` (`env`: `ANTHROPIC_DEFAULT_FABLE_MODEL`, `ANTHROPIC_DEFAULT_OPUS_MODEL`, `…_SONNET_MODEL`, `…_HAIKU_MODEL`, `ANTHROPIC_SMALL_FAST_MODEL`). Without that pin its `haiku` alias means an older Haiku.
-- **Codex models by tier.** Deep work runs Sol on xhigh effort, light work runs Terra on high effort, and trivial work runs Luna on high effort. A stage keeps its tier through a vendor fallback; task labels do not switch the model inside its executor session.
-- **Google models by tier.** Gemini CLI (`gemini`) and Antigravity (`agy`) follow the same tiers: deep runs `gemini-4-neon` at xhigh, light runs `gemini-4-hydrogen` at high, trivial runs `gemini-4-hydrogen` at low, and `gemini-4-carbon` at xhigh is exceptional (explicit maintainer choice only). Select the model explicitly with `--model <id>` (e.g. `agy --model gemini-4-neon` / `gemini --model gemini-4-neon`) and matching thinking depth.
-- **Exceptional is explicit.** Fable, Astra and Carbon run only on their own vendor's harness, with no cross-vendor fallback. Token cost keeps them opt-in: the maintainer names the model on the chosen stage, never as defaultModel. The engine runs Fable at medium; interactive Claude Code uses `claude --model claude-fable-5-2 --effort medium`. Raising effort needs an explicit instruction.
-- **Reviews are deep.** Every critic and reviewer runs at the deep tier, on the other vendor than the work it judges.
-- **Research is adversarial.** Deep research gets a second opinion from the other vendor (`deep-researcher` does this via `codex exec --sandbox read-only`). A claim only one model supports is unverified, not a fact.
-- **Parallelize by context, not by file.**
-  - Every sub-agent builds its own context from scratch. Agents that must read the same code, spec, or repository repeat that cost and leave integration work behind.
-  - Deep work that shares a context runs in one agent, task after task: the main session or a single deep sub-agent. This holds even when `[P]` marks the tasks as parallelizable.
-  - Fan deep work out only where each agent's context differs: separate repositories, or subsystems an agent can learn without the others.
-  - Mechanical light work (`infra-worker`) and trivial work (`trivial-worker`) may fan out freely.
-  - Dependent tasks stay sequential.
-- **Pinned, not remembered.**
-  - The Spec Kit kit (`.claude/skills/speckit-*`, `.agents/skills/speckit-*`, `.specify/` but `.specify/memory/`) is the same in every repository: `scripts/build-speckit-kit.sh` of spec-kit-galaxio-bootstrap generates it with no model named in any skill (the session or the engine's node chooses it), and it arrives with `copier update` (or `scripts/adopt.sh --speckit`). `scripts/check-speckit.sh` fails when this repository's kit differs; do not edit it here and do not run `specify extension`, `preset` or `integration` commands here. The constitution (`.specify/memory/constitution.md`) is this repository's own.
-  - `.claude/agents/` defines the tiered sub-agents, each with its tier's model and `effort`.
-  - Where a project routes models in code, it routes by this table: a task or stage names its tier, and each harness runs its own vendor's model of that tier. A model outside the table is an error.
+The maintainer releases from `galax-io/galaxio-sdlc-backlog` with `scripts/release.sh templates-gatling vX.Y.Z`, naming the `version` of `galaxio-pack.yaml`; a patch is tagged on the release branch after a cherry-pick. The pushed tag starts `.github/workflows/release.yml` here: it refuses a tag that is not on `main` or `release/*` or that differs from the pack version, and creates the GitHub Release; its notes come from git-cliff (`cliff.toml`). Never delete a released tag.

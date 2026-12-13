@@ -1,31 +1,6 @@
-<!--
-Sync Impact Report
-- Version change: 1.0.0 -> 1.1.0
-- Bump rationale: MINOR, expanded Principle IV to (NON-NEGOTIABLE) with the canonical
-  Test-Driven Development and Documentation-Only Comments rules, and added verified TDD
-  stack profile (.specify/memory/tdd-profile.md).
-- Sections modified: Core Principles (IV. Every template renders, compiles and runs
-  (NON-NEGOTIABLE)).
-- Templates checked: .specify/templates/plan-template.md, .specify/templates/spec-template.md,
-  .specify/templates/tasks-template.md (no change needed; kit files are owned by
-  spec-kit-galaxio-bootstrap).
-- Follow-up TODOs: none.
-
-Earlier report:
-- Version change: (template) -> 1.0.0
-- Bump rationale: MAJOR, first ratified constitution of templates-gatling.
-- Sections: Precedence; Core Principles (I. Template inputs are public API,
-  II. Every template change is versioned, III. Six templates in parity,
-  IV. Every template renders, compiles and runs, V. Derived documentation is generated,
-  VI. Releases are immutable tags of the pack version, VII. Safe, resolvable defaults);
-  Contracts with Consumers and Dependencies; Development Workflow and Quality Gates; Governance.
-- Templates checked: .specify/templates/plan-template.md (Constitution Check reads the
-  principles below; no change needed), .specify/templates/spec-template.md,
-  .specify/templates/tasks-template.md (no change needed).
-- Follow-up TODOs: none.
--->
-
 # templates-gatling Constitution
+
+## Scope
 
 `templates-gatling` is the `gatling` template pack that `galaxio-cli` renders with
 `galaxio template init gatling/<template>`: six Gatling projects (`scala-sbt`, `scala-gradle`,
@@ -33,16 +8,6 @@ Earlier report:
 optional `plugins/kafka`, `plugins/jdbc` and `plugins/amqp` overlays. What it ships is not code
 that runs here but projects that run on users' machines, so its invariants are about what a
 render produces.
-
-## Precedence
-
-1. The maintainer's direct instruction.
-2. The ecosystem constitution (`galax-io/galaxio-sdlc-backlog`, `.specify/memory/constitution.md`).
-3. This constitution.
-4. `AGENTS.md` of this repository (the working guide: commands, structure).
-
-This constitution MAY tighten the ecosystem principles and MUST NOT contradict them. Where
-`AGENTS.md` conflicts with it, this constitution wins.
 
 ## Core Principles
 
@@ -71,7 +36,7 @@ breaks them silently at render time.
 
 Rationale: `galaxio-cli` resolves the pack `version` to the release tag `v<version>` and
 downloads that archive; an unbumped change is unreachable for users or overwrites what a pinned
-version means. Enforced by the `versioning` CI job.
+version means.
 
 ### III. Six templates in parity
 
@@ -90,6 +55,20 @@ compatibility table promise the same project in each.
 
 ### IV. Every template renders, compiles and runs (NON-NEGOTIABLE)
 
+- Every behavior change is driven by a test that failed first, run via the verified commands in
+  `.specify/memory/tdd-profile.md`: a test exists and has been observed failing, for the right
+  reason, before the code that makes it pass; failure output is recorded in
+  `specs/<feature>/tdd/cycle-log.md`.
+- Test tasks are not optional: `tasks.md` places each behavior's test task before its
+  implementation task, and the implementation task is not started until the test is red.
+- Tests are never weakened, skipped, deleted, or filtered out to reach green. When a test
+  and the code disagree, `spec.md` decides which is wrong.
+- Every acceptance criterion in `spec.md` has at least one acceptance test that exercises the
+  real entry point.
+- Refactoring happens only on a green suite while keeping behavior tests intact.
+- Test strength is verified, not assumed: mutation testing on the changed files where a
+  mutation tool exists, and a deliberate-mutant spot check where it does not.
+- Refactoring never changes a test in the same commit as a behavior change.
 - A change MUST NOT be merged unless `galaxio template validate local:.` passes and the
   `template-smoke` job of every affected template passes: default, override and Kafka renders,
   placeholder checks, and the `Debug` simulation run against WireMock
@@ -98,25 +77,11 @@ compatibility table promise the same project in each.
   (`.github/scripts/run-integration-test.sh`, services from `.github/integration/docker-compose.yml`).
 - A new default version MUST be reflected in `.github/template-smoke-values.yaml` in the same
   change, and every version there MUST resolve from Maven Central.
-
-Every behavior change is driven by a test that failed first, and code comments serve
-documentation only.
-
-- A test exists and has been observed failing, for the right reason, before the code that
-  makes it pass. The failure output is recorded in `specs/<feature>/tdd/cycle-log.md`.
-- Test tasks are not optional. `tasks.md` places each behavior's test task before its
-  implementation task, and the implementation task is not started until the test is red.
-- Tests are never weakened, skipped, deleted, or filtered out to reach green. When a test
-  and the code disagree, `spec.md` decides which is wrong.
-- Every acceptance criterion in `spec.md` has at least one acceptance test that exercises
-  the real entry point.
-- Refactoring happens only on a green suite, and never changes a test in the same commit
-  as a behavior change.
-- Test strength is verified, not assumed: mutation testing on the changed files where a
-  mutation tool exists, and a deliberate-mutant spot check where it does not.
-- **Documentation-only comments:** comments in code are strictly for documentation (public
-  API docs, docstrings, contract docs); never write comments to explain hacks, workarounds,
-  or unclear code — fix the code or design instead.
+- A change to a gate script (`check-template-version-bump.sh`, `check-speckit.sh`,
+  `check-rules.sh`) MUST keep or extend its `_test.sh` suite.
+- Comments MUST be used strictly for documentation (public API docs, docstrings, generated or
+  contract documentation), and say why, not what. They MUST NEVER explain hacks, workarounds,
+  or unclear code — fix the underlying code or design instead.
 
 Rationale: a broken template is only discovered when a user runs `init`; the smoke and
 integration jobs are the only place the rendered projects are executed before release, and
@@ -131,8 +96,7 @@ trustworthy.
   template manifests, never edited by hand.
 - A change to a version or a shared default MUST regenerate them in the same change.
 
-Rationale: the hand-maintained tables drifted from the manifests; CI (`versioning`) now fails when
-the regenerated README differs.
+Rationale: the hand-maintained tables drifted from the manifests.
 
 ### VI. Releases are immutable tags of the pack version
 
@@ -161,49 +125,37 @@ version renders.
 Rationale: rendered projects are copied into users' repositories and run on first try; a leaked or
 hanging default spreads to every project made from the pack.
 
-## Contracts with Consumers and Dependencies
+### VIII. Contracts with consumers and dependencies
 
-- **galaxio-cli** renders the pack. The manifests use `apiVersion: galaxio.io/v1`, `kind:
+- `galaxio-cli` renders the pack. The manifests use `apiVersion: galaxio.io/v1`, `kind:
   TemplatePack` / `Template` and `engine: go-template`. A manifest field or template syntax the
   CLI does not support MUST NOT be introduced before a released `galaxio-cli` supports it; CI
   builds the CLI at the tag pinned in `.github/workflows/ci.yml`, and raising that pin is a
   deliberate change.
-- **gatling-picatinny, gatling-kafka-plugin, gatling-jdbc-plugin, gatling-amqp-plugin,
-  sbt-schema-registry-plugin** (`catalog-info.yaml` `dependsOn`) are consumed through the inputs
+- `gatling-picatinny`, `gatling-kafka-plugin`, `gatling-jdbc-plugin`, `gatling-amqp-plugin` and
+  `sbt-schema-registry-plugin` (`catalog-info.yaml` `dependsOn`) are consumed through the inputs
   `GatlingPicatinnyVersion`, `KafkaPluginEnabled`/`Version`, `JdbcPluginEnabled`/`Version`,
   `AmqpPluginEnabled`/`Version`. A default MUST point to a released version of that library, and a
   breaking change in one of them is adopted here as a versioned `feat` of the pack.
 - Every template's `logback.xml` MUST bind the `org.galaxio.gatling.diagnostics` logger, which the
   Picatinny startup banner and diagnostics write to; the smoke run fails without it.
-- **spec-kit-galaxio-bootstrap** supplies the process files; the kit under `.claude/skills`,
-  `.agents/skills` and `.specify/` (except `.specify/memory/`) MUST stay byte-identical to
+- `spec-kit-galaxio-bootstrap` supplies the Spec Kit kit under `.claude/skills`, `.agents/skills`
+  and `.specify/` (except `.specify/memory/`), which MUST stay byte-identical to
   `.specify/speckit-kit.sha256` (`scripts/check-speckit.sh`) and is changed only through that
   template.
 - A change to these relations MUST update `catalog-info.yaml` in the same change.
 
-## Development Workflow and Quality Gates
-
-- Work enters through the backlog: every PR carries a milestone of this repository and
-  `Part of galax-io/galaxio-sdlc-backlog#<feature>`; `scripts/check-linkage.sh --pr` (the
-  `linkage` workflow) enforces it.
-- Required gates for a PR that touches templates: `lint` (shellcheck of `.github/scripts/*.sh`,
-  actionlint), `versioning`, `pack-validate`, `template-smoke` for each affected template,
-  `integration` for jdbc, amqp and kafka, `speckit`, `linkage`.
-- `main` is never pushed to directly or force-pushed; branches are rebased, not merged.
-- Asking the maintainer first is required for a new template, a new plugin overlay, or a change to
-  the release workflow (`AGENTS.md`, "Ask first").
-- A change to a gate script (`check-template-version-bump.sh`, `check-linkage.sh`,
-  `check-speckit.sh`, the pre-push hook) MUST keep or extend its `_test.sh` suite.
+Rationale: users get their projects through these relations; a field, default or binding the other
+side does not support breaks every render that uses it.
 
 ## Governance
 
-- This constitution is amended by a pull request to this repository with the maintainer's explicit
-  approval. The amendment updates the Sync Impact Report at the top of this file.
-- The constitution is versioned by semver: MAJOR for removing or redefining a principle, MINOR for
-  adding a principle or section or materially expanding one, PATCH for wording that does not change
-  what is allowed.
-- Specs and plans that touch this repository MUST pass the Constitution Check of
-  `.specify/templates/plan-template.md` against these principles. An exception MUST be recorded in
-  the plan's Complexity Tracking with an owner and a removal date.
+- This constitution supersedes every other practice document in the repository; `AGENTS.md`
+  MUST agree with it, and where the two conflict this document wins.
+- It is changed by a pull request that the maintainer merges.
+- Versioning: MAJOR — a principle is removed or redefined incompatibly; MINOR — a principle is
+  added or materially expanded; PATCH — wording with no change of meaning.
+- A plan's Constitution Check names only the principles the change touches. An exception to a
+  principle MUST be recorded in the plan's Complexity Tracking with an owner and a removal date.
 
-**Version**: 1.1.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-12-06
+**Version**: 2.0.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-12-13

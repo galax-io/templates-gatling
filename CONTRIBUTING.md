@@ -1,6 +1,6 @@
 # Contributing to `templates-gatling`
 
-Contributor workflow, local verification scripts, and CI rules for modifying templates, scripts, or manifests in this repository. Process rules and Spec Kit governance live in [AGENTS.md](AGENTS.md) and [the repository constitution](.specify/memory/constitution.md).
+Contributor workflow, local verification scripts, and CI rules for modifying templates, scripts, or manifests in this repository. Commands and boundaries live in [AGENTS.md](AGENTS.md), the principles in [the repository constitution](.specify/memory/constitution.md).
 
 ## Prerequisites and hooks
 

@@ -58,7 +58,7 @@ jobs:
             echo "::error::Tag ${tag} does not match the version ${manifest_version} of ${what} in galaxio-pack.yaml"
             exit 1
           fi
-          # --latest, not a range: git-cliff lists the releases before a range as well when --include-path is given.
+          # --latest: the notes of the release the tag, checked out here, makes.
           # --offline: the history is enough, and a call of the GitHub API would need a token and could fail the release.
           {
             echo "cliff_args=--offline --config cliff.toml --latest --strip header ${module_args[*]:-}"
@@ -85,6 +85,8 @@ jobs:
           CLIFF_ARGS: ${{ steps.prep.outputs.cliff_args }}
         run: |
           set -euo pipefail
+          # the options split on spaces, and a glob in them (--include-path) is git-cliff's, not the shell's: no globbing
+          set -f
           # shellcheck disable=SC2086 # CLIFF_ARGS is a list of options with no spaces inside an option
           git-cliff ${CLIFF_ARGS} -o "$RUNNER_TEMP/notes.md"
           [ -s "$RUNNER_TEMP/notes.md" ] || { echo "::error::git-cliff wrote no notes for ${GITHUB_REF_NAME}"; exit 1; }

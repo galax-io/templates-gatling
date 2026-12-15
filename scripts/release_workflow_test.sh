@@ -50,5 +50,25 @@ check 'a release is titled by its tag' contains "$RELEASE" '^          name: '
 check 'CI runs the tagging suite' contains "$CI" 'tag-versions_test\.sh'
 check 'CI runs the workflow suite' contains "$CI" 'release_workflow_test\.sh'
 
+# The step that writes the notes, run as it is written in the workflow: a glob of --include-path must reach git-cliff
+# as it is, not as the files of the workspace that it matches.
+notes_step() { awk '/- name: Generate release notes/ { on = 1; next } on && /^      - name:/ { exit } on && /run: \|/ { run = 1; next } on && run { sub(/^          /, ""); print }' "$RELEASE"; }
+glob_dir=$(mktemp -d)
+trap 'rm -rf "$glob_dir"' EXIT
+mkdir -p "$glob_dir/bin" "$glob_dir/work/scala-sbt/files" "$glob_dir/work/scala-sbt/plugins" "$glob_dir/tmp"
+cat >"$glob_dir/bin/git-cliff" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$@" >"$GLOB_ARGS"
+while [ $# -gt 0 ]; do
+  [ "$1" != -o ] || echo notes >"$2"
+  shift
+done
+STUB
+chmod +x "$glob_dir/bin/git-cliff"
+notes_step >"$glob_dir/step.sh"
+check 'the step that writes the notes is found in the workflow' test -s "$glob_dir/step.sh"
+(cd "$glob_dir/work" && PATH="$glob_dir/bin:$PATH" GLOB_ARGS="$glob_dir/args" RUNNER_TEMP="$glob_dir/tmp" GITHUB_REF_NAME=scala-sbt/v0.4.2 CLIFF_ARGS='--offline --config cliff.toml --latest --strip header --tag-pattern ^scala-sbt/v[0-9] --include-path scala-sbt/**' bash "$glob_dir/step.sh" >/dev/null 2>&1)
+check 'a glob of --include-path reaches git-cliff as written, not as the files it matches' grep -qxF 'scala-sbt/**' "$glob_dir/args"
+
 printf '%s passed, %s failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

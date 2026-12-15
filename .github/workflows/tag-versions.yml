@@ -9,8 +9,11 @@ on:
     branches: [main]
     paths: [galaxio-pack.yaml]
 
+# Each run tags the versions of its own change, so none may be dropped: by default GitHub keeps one pending run of a
+# group and cancels the others, and the version of a cancelled run is gone once the manifest moves on.
 concurrency:
   group: tag-versions
+  queue: max
   cancel-in-progress: false
 
 permissions:

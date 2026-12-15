@@ -29,6 +29,7 @@ check 'the tag workflow exists' test -f "$TAG"
 check 'it starts on a push to main' contains "$TAG" '^    branches: \[main\]$'
 check 'it starts only when the manifest changes' contains "$TAG" '^    paths: \[galaxio-pack\.yaml\]$'
 check 'one tagging run at a time' contains "$TAG" '^  group: tag-versions$'
+check 'a waiting run is not dropped by a newer one: each tags the versions of its own change' contains "$TAG" '^  queue: max$'
 check 'the default token only reads' contains "$TAG" '^  contents: read$'
 check 'the token of the release app comes from a pinned action' contains "$TAG" 'uses: actions/create-github-app-token@[0-9a-f]{40} '
 check 'the client id and the key are the organization ones' contains "$TAG" 'client-id: .*vars\.RELEASE_APP_CLIENT_ID'

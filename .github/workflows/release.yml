@@ -1,12 +1,19 @@
 name: release
 
+# A pushed tag publishes a GitHub Release (BCKLG-1297): `vX.Y.Z` the pack, which the CLI downloads, and
+# `<template>/vX.Y.Z` one template, which does not move the version of the pack. The tags are pushed by
+# tag-versions.yml after a change of galaxio-pack.yaml reaches main. The version in the tag is the one the
+# manifest names; the notes are git-cliff's, from cliff.toml, those of a template from its own directory since
+# its previous tag.
 on:
   push:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
+      - '*/v[0-9]+.[0-9]+.[0-9]+'
 
+# One run per tag: the tags of one merge arrive together and none may wait behind another until it is dropped.
 concurrency:
-  group: release-publish
+  group: release-${{ github.ref_name }}
   cancel-in-progress: false
 
 permissions:
@@ -23,34 +30,81 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Validate tag source branch and pack version
+      - name: Validate tag source branch and manifest version
         id: prep
         run: |
+          set -euo pipefail
           tag="${GITHUB_REF_NAME}"
           git branch -r --contains "${tag}" | grep -qE 'origin/(release/|main$)' \
             || { echo "::error::Tag ${tag} must be on main or a release/* branch"; exit 1; }
-          version="${tag#v}"
-          pack_version="$(awk '$1 == "version:" { print $2; exit }' galaxio-pack.yaml)"
-          if [[ "${version}" != "${pack_version}" ]]; then
-            echo "::error::Tag ${tag} does not match galaxio-pack.yaml version ${pack_version}"
+          if [[ "${tag}" == */* ]]; then
+            module="${tag%%/*}"
+            version="${tag#*/v}"
+            manifest_version="$(awk -v m="${module}" '$1 == "-" && $2 == "name:" { name = $3; next } $1 == "version:" && name == m { print $2; exit }' galaxio-pack.yaml)"
+            path="$(awk -v m="${module}" '$1 == "-" && $2 == "name:" { name = $3; next } $1 == "path:" && name == m { print $2; exit }' galaxio-pack.yaml)"
+            [[ -n "${manifest_version}" && -n "${path}" ]] \
+              || { echo "::error::galaxio-pack.yaml has no template ${module}"; exit 1; }
+            what="template ${module}"
+            module_args=(--tag-pattern "^${module}/v[0-9]" --include-path "${path}/**")
+            latest=false
+          else
+            version="${tag#v}"
+            manifest_version="$(awk '$1 == "version:" { print $2; exit }' galaxio-pack.yaml)"
+            what="the pack"
+            module_args=()
+            # a patch of an older line, tagged after a newer version, is not the release people should get
+            if [[ "$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)" == "${tag}" ]]; then latest=true; else latest=false; fi
+          fi
+          if [[ "${version}" != "${manifest_version}" ]]; then
+            echo "::error::Tag ${tag} does not match the version ${manifest_version} of ${what} in galaxio-pack.yaml"
             exit 1
           fi
-          prev=$(git describe --tags --abbrev=0 --first-parent "${tag}^" --match 'v[0-9]*' 2>/dev/null || true)
-          echo "cliff_args=${prev:+${prev}..${tag}} --strip header" >> "${GITHUB_OUTPUT}"
+          # --tag: the commit of the tag may change nothing under --include-path (a bump of the manifest only); git-cliff
+          # then has no commit of the release to name it by, and the template of the notes fails without the version.
+          # The commits are those since the tag before it of the same template (or of the pack), not --latest, which
+          # takes the newest tag by date: a tag run again, or a patch tagged behind a newer version, would get theirs.
+          # --offline: the history is enough, and a call of the GitHub API would need a token and could fail the release.
+          {
+            echo "cliff_args=--offline --config cliff.toml --tag ${tag} --strip header ${module_args[*]:-}"
+            echo "latest=${latest}"
+          } >> "${GITHUB_OUTPUT}"
+
+      - name: Install git-cliff (pinned, checksum-verified)
+        env:
+          GIT_CLIFF_VERSION: "2.14.2"
+          GIT_CLIFF_SHA512: "26d1f7c8ea2400f2ccb0b2e7f321635f600b583bf4cd1f7afaa5e8c24068ad1088a2504e0a4d9f4333d4bb20a80329327d9462634343ee3af91e1a7fbdc6f18a"
+        run: |
+          set -euo pipefail
+          asset="git-cliff-${GIT_CLIFF_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "https://github.com/orhun/git-cliff/releases/download/v${GIT_CLIFF_VERSION}/${asset}"
+          echo "${GIT_CLIFF_SHA512}  ${asset}" | sha512sum -c -
+          tar -xzf "${asset}"
+          mkdir -p "$RUNNER_TEMP/bin"
+          install -m 0755 "git-cliff-${GIT_CLIFF_VERSION}/git-cliff" "$RUNNER_TEMP/bin/git-cliff"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
       - name: Generate release notes
-        id: changelog
-        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
-        with:
-          config: cliff.toml
-          args: ${{ steps.prep.outputs.cliff_args }}
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPO: ${{ github.repository }}
+          CLIFF_ARGS: ${{ steps.prep.outputs.cliff_args }}
+        run: |
+          set -euo pipefail
+          # the options split on spaces, and a glob in them (--include-path) is git-cliff's, not the shell's: no globbing
+          set -f
+          # the tag before this one on its own line: `<template>/` or nothing before the version, as in the tag
+          prev="$(git describe --tags --abbrev=0 --match "${GITHUB_REF_NAME%v[0-9]*}v[0-9]*.[0-9]*.[0-9]*" --exclude "${GITHUB_REF_NAME%v[0-9]*}v*-*" "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
+          range=()
+          [ -z "$prev" ] || range=("$prev..${GITHUB_REF_NAME}")
+          # shellcheck disable=SC2086 # CLIFF_ARGS is a list of options with no spaces inside an option
+          git-cliff ${CLIFF_ARGS} -o "$RUNNER_TEMP/notes.md" ${range[@]+"${range[@]}"}
+          [ -s "$RUNNER_TEMP/notes.md" ] || { echo "::error::git-cliff wrote no notes for ${GITHUB_REF_NAME}"; exit 1; }
+          [ -z "$prev" ] || printf '\n[Full diff %s…%s](https://github.com/%s/compare/%s...%s)\n' "$prev" "${GITHUB_REF_NAME}" "$GITHUB_REPOSITORY" "$prev" "${GITHUB_REF_NAME}" >> "$RUNNER_TEMP/notes.md"
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
-          body: ${{ steps.changelog.outputs.content }}
+          name: ${{ github.ref_name }}
+          body_path: ${{ runner.temp }}/notes.md
+          make_latest: ${{ steps.prep.outputs.latest }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

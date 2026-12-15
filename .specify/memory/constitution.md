@@ -98,11 +98,17 @@ trustworthy.
 
 Rationale: the hand-maintained tables drifted from the manifests.
 
-### VI. Releases are immutable tags of the pack version
+### VI. Releases are immutable tags of the pack and template versions
 
-- A release is a tag `vX.Y.Z` equal to `version` in `galaxio-pack.yaml`, on `main` or a
-  `release/X.Y` branch (`.github/workflows/release.yml` refuses anything else).
-- There is one `release/X.Y` branch per minor; patches of a released minor reach it by
+- A release is a tag on `main` or a `release/*` branch that names a version `galaxio-pack.yaml`
+  holds: `vX.Y.Z` the pack `version`, `<template>/vX.Y.Z` that template's `templates[].version`
+  (`.github/workflows/release.yml` refuses anything else).
+- A template tag releases that template only: it MUST NOT move the pack version or be marked the
+  latest release.
+- A version bump merged into `main` is tagged by the release app
+  (`.github/workflows/tag-versions.yml`); a patch tag on a release branch is pushed by the
+  maintainer.
+- There is one `release/X.Y.0` branch per minor; patches of a released minor reach it by
   cherry-pick.
 - A released tag MUST NOT be deleted, moved or re-pointed; a correction is a new patch version.
 - Release notes come from Conventional Commits through `cliff.toml`; commit subjects MUST be
@@ -158,4 +164,4 @@ side does not support breaks every render that uses it.
 - A plan's Constitution Check names only the principles the change touches. An exception to a
   principle MUST be recorded in the plan's Complexity Tracking with an owner and a removal date.
 
-**Version**: 2.0.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-12-13
+**Version**: 2.1.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-12-16

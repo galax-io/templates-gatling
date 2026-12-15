@@ -67,7 +67,7 @@ STUB
 chmod +x "$glob_dir/bin/git-cliff"
 notes_step >"$glob_dir/step.sh"
 check 'the step that writes the notes is found in the workflow' test -s "$glob_dir/step.sh"
-(cd "$glob_dir/work" && PATH="$glob_dir/bin:$PATH" GLOB_ARGS="$glob_dir/args" RUNNER_TEMP="$glob_dir/tmp" GITHUB_REF_NAME=scala-sbt/v0.4.2 CLIFF_ARGS='--offline --config cliff.toml --latest --strip header --tag-pattern ^scala-sbt/v[0-9] --include-path scala-sbt/**' bash "$glob_dir/step.sh" >/dev/null 2>&1)
+(cd "$glob_dir/work" && PATH="$glob_dir/bin:$PATH" GLOB_ARGS="$glob_dir/args" RUNNER_TEMP="$glob_dir/tmp" GITHUB_REF_NAME=scala-sbt/v0.4.2 GITHUB_REPOSITORY=galax-io/templates-gatling CLIFF_ARGS='--offline --config cliff.toml --strip header --tag-pattern ^scala-sbt/v[0-9] --include-path scala-sbt/**' bash "$glob_dir/step.sh" >/dev/null 2>&1)
 check 'a glob of --include-path reaches git-cliff as written, not as the files it matches' grep -qxF 'scala-sbt/**' "$glob_dir/args"
 
 # The two steps that decide what a tag releases, run as written in the workflow against a repository with a remote:
@@ -103,12 +103,26 @@ release_of() { # <tag> -> runs both steps at that tag; sets $e2e_rc, leaves the 
   (
     cd "$e2e/work" && git checkout -q "$1" &&
       env GITHUB_REF_NAME="$1" GITHUB_OUTPUT="$e2e/out" RUNNER_TEMP="$e2e/tmp" bash "$e2e/prep.sh" >/dev/null 2>&1 &&
-      env GITHUB_REF_NAME="$1" RUNNER_TEMP="$e2e/tmp" CLIFF_ARGS="$(sed -n 's/^cliff_args=//p' "$e2e/out")" bash "$e2e/notes.sh" >/dev/null 2>&1
+      env GITHUB_REF_NAME="$1" GITHUB_REPOSITORY=galax-io/templates-gatling RUNNER_TEMP="$e2e/tmp" CLIFF_ARGS="$(sed -n 's/^cliff_args=//p' "$e2e/out")" bash "$e2e/notes.sh" >/dev/null 2>&1
   ) || e2e_rc=$?
 }
 if command -v git-cliff >/dev/null 2>&1; then
   release_of scala-sbt/v0.4.1
   check 'the notes of a template tag whose commit changed only the manifest are written' test "$e2e_rc" -eq 0 -a -s "$e2e/tmp/notes.md"
+  notes_say() { [ "$e2e_rc" -eq 0 ] && grep -qi -- "$1" "$e2e/tmp/notes.md"; }
+  notes_not() { [ "$e2e_rc" -eq 0 ] && ! grep -qi -- "$1" "$e2e/tmp/notes.md"; }
+  # a tag run again, with newer tags in the repository, gets its own notes: --latest would take the newest by date
+  release_of v0.6.1
+  check 'the notes of a pack tag below a newer one name that tag' notes_say '^# gatling template pack 0\.6\.1$'
+  check 'the notes of that pack tag are those of the commits since the pack tag before it' notes_say 'bump the manifest only'
+  check 'the notes of that pack tag do not hold the commits of the newer one' notes_not '^- pack'
+  check 'the link of a pack tag starts at the pack tag before it' notes_say 'compare/v0\.6\.0\.\.\.v0\.6\.1'
+  release_of scala-sbt/v0.4.1
+  check 'the notes of a template tag name the template and its version' notes_say '^# scala-sbt 0\.4\.1$'
+  check 'the link of a template tag starts at the tag before it of the same template' notes_say 'compare/scala-sbt/v0\.4\.0\.\.\.scala-sbt/v0\.4\.1'
+  release_of scala-sbt/v0.4.0
+  check 'the notes of the first tag of a template name it' notes_say '^# scala-sbt 0\.4\.0$'
+  check 'the notes of the first tag of a template have no link to a diff' notes_not 'compare/'
 else
   printf '  SKIP the notes of a manifest-only template tag (git-cliff is not installed)\n'
 fi

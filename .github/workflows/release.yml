@@ -59,12 +59,13 @@ jobs:
             echo "::error::Tag ${tag} does not match the version ${manifest_version} of ${what} in galaxio-pack.yaml"
             exit 1
           fi
-          # --latest: the notes of the release the tag, checked out here, makes.
           # --tag: the commit of the tag may change nothing under --include-path (a bump of the manifest only); git-cliff
           # then has no commit of the release to name it by, and the template of the notes fails without the version.
+          # The commits are those since the tag before it of the same template (or of the pack), not --latest, which
+          # takes the newest tag by date: a tag run again, or a patch tagged behind a newer version, would get theirs.
           # --offline: the history is enough, and a call of the GitHub API would need a token and could fail the release.
           {
-            echo "cliff_args=--offline --config cliff.toml --latest --tag ${tag} --strip header ${module_args[*]:-}"
+            echo "cliff_args=--offline --config cliff.toml --tag ${tag} --strip header ${module_args[*]:-}"
             echo "latest=${latest}"
           } >> "${GITHUB_OUTPUT}"
 
@@ -90,9 +91,14 @@ jobs:
           set -euo pipefail
           # the options split on spaces, and a glob in them (--include-path) is git-cliff's, not the shell's: no globbing
           set -f
+          # the tag before this one on its own line: `<template>/` or nothing before the version, as in the tag
+          prev="$(git describe --tags --abbrev=0 --match "${GITHUB_REF_NAME%v[0-9]*}v[0-9]*.[0-9]*.[0-9]*" "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
+          range=()
+          [ -z "$prev" ] || range=("$prev..${GITHUB_REF_NAME}")
           # shellcheck disable=SC2086 # CLIFF_ARGS is a list of options with no spaces inside an option
-          git-cliff ${CLIFF_ARGS} -o "$RUNNER_TEMP/notes.md"
+          git-cliff ${CLIFF_ARGS} -o "$RUNNER_TEMP/notes.md" ${range[@]+"${range[@]}"}
           [ -s "$RUNNER_TEMP/notes.md" ] || { echo "::error::git-cliff wrote no notes for ${GITHUB_REF_NAME}"; exit 1; }
+          [ -z "$prev" ] || printf '\n[Full diff %s…%s](https://github.com/%s/compare/%s...%s)\n' "$prev" "${GITHUB_REF_NAME}" "$GITHUB_REPOSITORY" "$prev" "${GITHUB_REF_NAME}" >> "$RUNNER_TEMP/notes.md"
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4

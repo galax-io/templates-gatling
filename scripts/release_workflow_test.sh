@@ -92,6 +92,7 @@ git init -q -b main "$e2e/work"
   echo a >scala-sbt/a && git add -A && git commit -q -m 'feat: template' && git tag v0.6.0 && git tag scala-sbt/v0.4.0
   manifest 0.6.1 0.4.1 >galaxio-pack.yaml
   git commit -q -am 'chore: bump the manifest only' && git tag v0.6.1 && git tag scala-sbt/v0.4.1
+  echo c >c && git add -A && git commit -q -m 'fix: pack, a candidate' && git tag v0.6.2-rc1
   manifest 0.6.2 0.4.1 >galaxio-pack.yaml
   git commit -q -am 'fix: pack' && git tag v0.6.2
   git push -q origin main --tags
@@ -127,7 +128,10 @@ else
   printf '  SKIP the notes of a manifest-only template tag (git-cliff is not installed)\n'
 fi
 release_of v0.6.2
-check 'the newest pack tag is the latest release' grep -qx 'latest=true' "$e2e/out"
+check 'the newest pack tag is the latest release, though a candidate sorts after it' grep -qx 'latest=true' "$e2e/out"
+if command -v git-cliff >/dev/null 2>&1; then
+  check 'the link of the newest pack tag starts at the release before it, not at a candidate' notes_say 'compare/v0\.6\.1\.\.\.v0\.6\.2'
+fi
 release_of v0.6.1
 check 'a pack tag below a newer one is not the latest release' grep -qx 'latest=false' "$e2e/out"
 release_of scala-sbt/v0.4.1

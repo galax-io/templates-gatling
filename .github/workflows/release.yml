@@ -53,7 +53,7 @@ jobs:
             what="the pack"
             module_args=()
             # a patch of an older line, tagged after a newer version, is not the release people should get
-            if [[ "$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | sort -V | tail -1)" == "${tag}" ]]; then latest=true; else latest=false; fi
+            if [[ "$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)" == "${tag}" ]]; then latest=true; else latest=false; fi
           fi
           if [[ "${version}" != "${manifest_version}" ]]; then
             echo "::error::Tag ${tag} does not match the version ${manifest_version} of ${what} in galaxio-pack.yaml"
@@ -92,7 +92,7 @@ jobs:
           # the options split on spaces, and a glob in them (--include-path) is git-cliff's, not the shell's: no globbing
           set -f
           # the tag before this one on its own line: `<template>/` or nothing before the version, as in the tag
-          prev="$(git describe --tags --abbrev=0 --match "${GITHUB_REF_NAME%v[0-9]*}v[0-9]*.[0-9]*.[0-9]*" "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
+          prev="$(git describe --tags --abbrev=0 --match "${GITHUB_REF_NAME%v[0-9]*}v[0-9]*.[0-9]*.[0-9]*" --exclude "${GITHUB_REF_NAME%v[0-9]*}v*-*" "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
           range=()
           [ -z "$prev" ] || range=("$prev..${GITHUB_REF_NAME}")
           # shellcheck disable=SC2086 # CLIFF_ARGS is a list of options with no spaces inside an option

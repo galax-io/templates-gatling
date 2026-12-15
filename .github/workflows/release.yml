@@ -52,16 +52,19 @@ jobs:
             manifest_version="$(awk '$1 == "version:" { print $2; exit }' galaxio-pack.yaml)"
             what="the pack"
             module_args=()
-            latest=true
+            # a patch of an older line, tagged after a newer version, is not the release people should get
+            if [[ "$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | sort -V | tail -1)" == "${tag}" ]]; then latest=true; else latest=false; fi
           fi
           if [[ "${version}" != "${manifest_version}" ]]; then
             echo "::error::Tag ${tag} does not match the version ${manifest_version} of ${what} in galaxio-pack.yaml"
             exit 1
           fi
           # --latest: the notes of the release the tag, checked out here, makes.
+          # --tag: the commit of the tag may change nothing under --include-path (a bump of the manifest only); git-cliff
+          # then has no commit of the release to name it by, and the template of the notes fails without the version.
           # --offline: the history is enough, and a call of the GitHub API would need a token and could fail the release.
           {
-            echo "cliff_args=--offline --config cliff.toml --latest --strip header ${module_args[*]:-}"
+            echo "cliff_args=--offline --config cliff.toml --latest --tag ${tag} --strip header ${module_args[*]:-}"
             echo "latest=${latest}"
           } >> "${GITHUB_OUTPUT}"
 

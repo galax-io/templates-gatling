@@ -115,6 +115,27 @@ git -C "$work" push -q origin :refs/heads/topic 2>/dev/null || true
 run "$base" "$head" --push
 check "--push refuses a commit that is not on main" "$([ "$rc" -eq 1 ] && ! has_tag v0.6.1 && ! remote_has_tag v0.6.1 && echo 0 || echo 1)" "rc=$rc out=$out"
 
+# A run that GitHub dropped from the queue (one pending run is kept, the others are cancelled) owed its tags; the
+# next run pays them, as long as the version has no tag and is above every tag its template has.
+new_repo
+git -C "$work" tag v0.6.0 "$base"
+git -C "$work" tag scala-sbt/v0.1.1 "$base"
+git -C "$work" tag java-maven/v0.1.0 "$base"
+git -C "$work" push -q origin --tags
+change "fix: scala-sbt, its run was cancelled" < <(manifest 0.6.1 0.1.2 0.1.0)
+dropped="$head"
+change "fix: java-maven" < <(manifest 0.6.2 0.1.2 0.1.1)
+run "$dropped" "$head" --push
+check "a version whose run was dropped is tagged by the next run" "$([ "$rc" -eq 0 ] && grep -qx 'tag scala-sbt/v0.1.2' <<<"$out" && grep -qx 'tag java-maven/v0.1.1' <<<"$out" && grep -qx 'tag v0.6.2' <<<"$out" && remote_has_tag scala-sbt/v0.1.2 && echo 0 || echo 1)" "rc=$rc out=$out"
+check "the pack version of the dropped run is not tagged on its own: only the version of main is" "$(! has_tag v0.6.1 && echo 0 || echo 1)" "$out"
+
+new_repo
+git -C "$work" tag scala-sbt/v0.1.3 "$base"
+git -C "$work" push -q origin --tags
+change "docs: the manifest holds a version below the tags" < <(manifest 0.6.0 0.1.1 0.1.0)
+run "$base" "$head" --push
+check "a version below the tags of its template is not caught up" "$([ "$rc" -eq 0 ] && ! has_tag scala-sbt/v0.1.1 && echo 0 || echo 1)" "rc=$rc out=$out"
+
 new_repo
 run "$base"
 check "wrong usage is refused" "$([ "$rc" -eq 2 ] && echo 0 || echo 1)" "rc=$rc out=$out"

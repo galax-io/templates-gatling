@@ -70,5 +70,54 @@ check 'the step that writes the notes is found in the workflow' test -s "$glob_d
 (cd "$glob_dir/work" && PATH="$glob_dir/bin:$PATH" GLOB_ARGS="$glob_dir/args" RUNNER_TEMP="$glob_dir/tmp" GITHUB_REF_NAME=scala-sbt/v0.4.2 CLIFF_ARGS='--offline --config cliff.toml --latest --strip header --tag-pattern ^scala-sbt/v[0-9] --include-path scala-sbt/**' bash "$glob_dir/step.sh" >/dev/null 2>&1)
 check 'a glob of --include-path reaches git-cliff as written, not as the files it matches' grep -qxF 'scala-sbt/**' "$glob_dir/args"
 
+# The two steps that decide what a tag releases, run as written in the workflow against a repository with a remote:
+# the notes of a tag whose commit changed only the manifest, and which release is the latest.
+step_of() { # <step name> -> the script of that step, unindented
+  awk -v n="- name: $1" 'index($0, n) { on = 1; next } on && /^      - name:/ { exit } on && /run: \|/ { run = 1; next } on && run { sub(/^          /, ""); print }' "$RELEASE"
+}
+e2e="$glob_dir/e2e"
+mkdir -p "$e2e/tmp"
+step_of 'Validate tag source branch and manifest version' >"$e2e/prep.sh"
+step_of 'Generate release notes' >"$e2e/notes.sh"
+git init -q --bare -b main "$e2e/origin.git"
+git init -q -b main "$e2e/work"
+(
+  cd "$e2e/work"
+  git config user.name tester && git config user.email t@example.com
+  git remote add origin "$e2e/origin.git"
+  cp "$ROOT/cliff.toml" cliff.toml
+  mkdir -p scala-sbt
+  manifest() { printf 'version: %s\ntemplates:\n  - name: scala-sbt\n    version: %s\n    path: scala-sbt\n' "$1" "$2"; }
+  manifest 0.6.0 0.4.0 >galaxio-pack.yaml
+  echo a >scala-sbt/a && git add -A && git commit -q -m 'feat: template' && git tag v0.6.0 && git tag scala-sbt/v0.4.0
+  manifest 0.6.1 0.4.1 >galaxio-pack.yaml
+  git commit -q -am 'chore: bump the manifest only' && git tag v0.6.1 && git tag scala-sbt/v0.4.1
+  manifest 0.6.2 0.4.1 >galaxio-pack.yaml
+  git commit -q -am 'fix: pack' && git tag v0.6.2
+  git push -q origin main --tags
+)
+release_of() { # <tag> -> runs both steps at that tag; sets $e2e_rc, leaves the notes in $e2e/tmp/notes.md and the outputs in $e2e/out
+  rm -f "$e2e/out" "$e2e/tmp/notes.md"
+  : >"$e2e/out"
+  e2e_rc=0
+  (
+    cd "$e2e/work" && git checkout -q "$1" &&
+      env GITHUB_REF_NAME="$1" GITHUB_OUTPUT="$e2e/out" RUNNER_TEMP="$e2e/tmp" bash "$e2e/prep.sh" >/dev/null 2>&1 &&
+      env GITHUB_REF_NAME="$1" RUNNER_TEMP="$e2e/tmp" CLIFF_ARGS="$(sed -n 's/^cliff_args=//p' "$e2e/out")" bash "$e2e/notes.sh" >/dev/null 2>&1
+  ) || e2e_rc=$?
+}
+if command -v git-cliff >/dev/null 2>&1; then
+  release_of scala-sbt/v0.4.1
+  check 'the notes of a template tag whose commit changed only the manifest are written' test "$e2e_rc" -eq 0 -a -s "$e2e/tmp/notes.md"
+else
+  printf '  SKIP the notes of a manifest-only template tag (git-cliff is not installed)\n'
+fi
+release_of v0.6.2
+check 'the newest pack tag is the latest release' grep -qx 'latest=true' "$e2e/out"
+release_of v0.6.1
+check 'a pack tag below a newer one is not the latest release' grep -qx 'latest=false' "$e2e/out"
+release_of scala-sbt/v0.4.1
+check 'a template tag is never the latest release' grep -qx 'latest=false' "$e2e/out"
+
 printf '%s passed, %s failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

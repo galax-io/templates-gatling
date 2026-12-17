@@ -18,6 +18,8 @@ concurrency:
 
 permissions:
   contents: write
+  # git-cliff asks the API for the pull request and the login of each commit
+  pull-requests: read
 
 jobs:
   release:
@@ -63,9 +65,8 @@ jobs:
           # then has no commit of the release to name it by, and the template of the notes fails without the version.
           # The commits are those since the tag before it of the same template (or of the pack), not --latest, which
           # takes the newest tag by date: a tag run again, or a patch tagged behind a newer version, would get theirs.
-          # --offline: the history is enough, and a call of the GitHub API would need a token and could fail the release.
           {
-            echo "cliff_args=--offline --config cliff.toml --tag ${tag} --strip header ${module_args[*]:-}"
+            echo "cliff_args=--config cliff.toml --tag ${tag} --strip header ${module_args[*]:-}"
             echo "latest=${latest}"
           } >> "${GITHUB_OUTPUT}"
 
@@ -87,6 +88,9 @@ jobs:
       - name: Generate release notes
         env:
           CLIFF_ARGS: ${{ steps.prep.outputs.cliff_args }}
+          # cliff.toml asks the API for the login and the pull request of each commit and for the first-time
+          # contributors; a call that fails fails the release, which is started again by hand.
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           # the options split on spaces, and a glob in them (--include-path) is git-cliff's, not the shell's: no globbing

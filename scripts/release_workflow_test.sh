@@ -44,6 +44,9 @@ check 'nothing here runs a step of a pull request' lacks "$TAG" 'pull_request'
 check 'a pushed pack tag starts the release' contains "$RELEASE" "^      - 'v\\[0-9\\]\\+\\.\\[0-9\\]\\+\\.\\[0-9\\]\\+'$"
 check 'a pushed template tag starts the release' contains "$RELEASE" "^      - '\\*/v\\[0-9\\]\\+\\.\\[0-9\\]\\+\\.\\[0-9\\]\\+'$"
 check 'a template tag is checked against the version of that template' contains "$RELEASE" 'templates\[\]|name: \$module|module'
+check 'the job reads pull requests, which git-cliff asks the API for' contains "$RELEASE" '^  pull-requests: read$'
+check 'git-cliff asks the API with the token of the run' contains "$RELEASE" 'GITHUB_TOKEN: \$\{\{ github\.token \}\}'
+check 'the notes are not made offline' lacks "$RELEASE" '[-][-]offline'
 check 'the notes of a template are those of its own directory' contains "$RELEASE" -- '--include-path'
 check 'the notes of a template start at its own previous tag' contains "$RELEASE" '--tag-pattern'
 check 'git-cliff is pinned and checksum-verified' contains "$RELEASE" 'GIT_CLIFF_SHA512'
@@ -68,7 +71,7 @@ STUB
 chmod +x "$glob_dir/bin/git-cliff"
 notes_step >"$glob_dir/step.sh"
 check 'the step that writes the notes is found in the workflow' test -s "$glob_dir/step.sh"
-(cd "$glob_dir/work" && PATH="$glob_dir/bin:$PATH" GLOB_ARGS="$glob_dir/args" RUNNER_TEMP="$glob_dir/tmp" GITHUB_REF_NAME=scala-sbt/v0.4.2 GITHUB_REPOSITORY=galax-io/templates-gatling CLIFF_ARGS='--offline --config cliff.toml --strip header --tag-pattern ^scala-sbt/v[0-9] --include-path scala-sbt/**' bash "$glob_dir/step.sh" >/dev/null 2>&1)
+(cd "$glob_dir/work" && PATH="$glob_dir/bin:$PATH" GLOB_ARGS="$glob_dir/args" RUNNER_TEMP="$glob_dir/tmp" GITHUB_REF_NAME=scala-sbt/v0.4.2 GITHUB_REPOSITORY=galax-io/templates-gatling CLIFF_ARGS='--config cliff.toml --strip header --tag-pattern ^scala-sbt/v[0-9] --include-path scala-sbt/**' bash "$glob_dir/step.sh" >/dev/null 2>&1)
 check 'a glob of --include-path reaches git-cliff as written, not as the files it matches' grep -qxF 'scala-sbt/**' "$glob_dir/args"
 
 # The two steps that decide what a tag releases, run as written in the workflow against a repository with a remote:
@@ -86,7 +89,8 @@ git init -q -b main "$e2e/work"
   cd "$e2e/work"
   git config user.name tester && git config user.email t@example.com
   git remote add origin "$e2e/origin.git"
-  cp "$ROOT/cliff.toml" cliff.toml
+  # [remote.github] is the last section of the file: the steps run here with no network, so the copy has none.
+  sed '/^\[remote\.github\]/,$d' "$ROOT/cliff.toml" >cliff.toml
   mkdir -p scala-sbt
   manifest() { printf 'version: %s\ntemplates:\n  - name: scala-sbt\n    version: %s\n    path: scala-sbt\n' "$1" "$2"; }
   manifest 0.6.0 0.4.0 >galaxio-pack.yaml
@@ -120,6 +124,8 @@ if command -v git-cliff >/dev/null 2>&1; then
   check 'the notes of that pack tag do not hold the commits of the newer one' notes_not '^- pack'
   check 'the link of a pack tag starts at the pack tag before it' notes_say 'compare/v0\.6\.0\.\.\.v0\.6\.1'
   release_of scala-sbt/v0.4.1
+  check 'the notes name no task of the backlog' notes_not 'BCKLG\|galaxio-sdlc-backlog'
+  check 'the notes have the heading of GitHub: what changed' notes_say "^## What's Changed$"
   check 'the notes of a template tag name the template and its version' notes_say '^# scala-sbt 0\.4\.1$'
   check 'the link of a template tag starts at the tag before it of the same template' notes_say 'compare/scala-sbt/v0\.4\.0\.\.\.scala-sbt/v0\.4\.1'
   release_of scala-sbt/v0.4.0

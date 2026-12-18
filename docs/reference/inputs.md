@@ -67,7 +67,7 @@ Each input below is declared only in the templates that use the corresponding la
 | `JdbcPluginVersion` | `string` | `1.8.0` | `org.galaxio:gatling-jdbc-plugin_2.13` version. |
 | `PostgresDriverVersion` | `string` | `42.7.13` | `org.postgresql:postgresql` driver version. |
 | `AmqpPluginEnabled` | `string` | `"false"` | Enables `plugins/amqp` overlay, `simulation.conf` AMQP keys, and AMQP dependency. |
-| `AmqpPluginVersion` | `string` | `1.4.0` | `org.galaxio:gatling-amqp-plugin_2.13` version. |
+| `AmqpPluginVersion` | `string` | `1.3.0` | `org.galaxio:gatling-amqp-plugin_2.13` version. |
 
 ### Plugin connection inputs
 

@@ -140,7 +140,7 @@ Each template includes conditional `plugins/kafka/`, `plugins/jdbc/`, and `plugi
 | --- | --- | --- | --- |
 | Kafka | `KafkaPluginEnabled` | `KafkaPluginVersion` | `2.2.0` |
 | JDBC | `JdbcPluginEnabled` | `JdbcPluginVersion` | `1.8.0` |
-| AMQP | `AmqpPluginEnabled` | `AmqpPluginVersion` | `1.4.0` |
+| AMQP | `AmqpPluginEnabled` | `AmqpPluginVersion` | `1.3.0` |
 
 The JDBC overlay also pulls the PostgreSQL driver, pinned by `PostgresDriverVersion`
 (`42.7.13`), and the Kafka overlay pins `org.apache.kafka:kafka-streams` with

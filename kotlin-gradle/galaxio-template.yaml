@@ -84,13 +84,13 @@ inputs:
     default: "false"
   KafkaPluginVersion:
     type: string
-    default: 1.3.0
+    default: 2.2.0
   KafkaStreamsVersion:
     type: string
     default: 3.9.2
     description: >-
       Pins org.apache.kafka:kafka-streams in the Kafka overlay. The default matches the
-      version gatling-kafka-plugin 1.3.0 already pulls through kafka-streams-scala, so
+      version gatling-kafka-plugin 2.2.0 already pulls through kafka-streams-scala, so
       leaving it alone changes nothing; override it to hold Kafka Streams at a different
       version. Apache coordinates resolve from Maven Central (a -ce build would also
       need the Confluent repository).

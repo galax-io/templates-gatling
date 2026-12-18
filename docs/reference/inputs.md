@@ -61,7 +61,7 @@ Each input below is declared only in the templates that use the corresponding la
 | Input | Type | Default | Target |
 | --- | --- | --- | --- |
 | `KafkaPluginEnabled` | `string` | `"false"` | Enables `plugins/kafka` overlay, `simulation.conf` Kafka keys, Confluent repo, and Kafka dependencies. |
-| `KafkaPluginVersion` | `string` | `1.3.0` | `org.galaxio:gatling-kafka-plugin_2.13` version. |
+| `KafkaPluginVersion` | `string` | `2.2.0` | `org.galaxio:gatling-kafka-plugin_2.13` version. |
 | `KafkaStreamsVersion` | `string` | `3.9.2` | `org.apache.kafka:kafka-streams` version (resolved from Maven Central; matches the version pulled transitively by `gatling-kafka-plugin` `1.3.0`). |
 | `JdbcPluginEnabled` | `string` | `"false"` | Enables `plugins/jdbc` overlay, `simulation.conf` DB keys, and JDBC/PostgreSQL dependencies. |
 | `JdbcPluginVersion` | `string` | `1.5.0` | `org.galaxio:gatling-jdbc-plugin_2.13` version. |

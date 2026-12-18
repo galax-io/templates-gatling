@@ -27,7 +27,7 @@ galaxio template init gatling/java-maven \
   --set JavaVersion=21 \
   --set MavenVersion=3.9.16 \
   --set GatlingVersion=3.13.5 \
-  --set GatlingPicatinnyVersion=1.25.0 \
+  --set GatlingPicatinnyVersion=1.31.0 \
   --set Name=orders-api \
   --set NameWord=ordersApi \
   --set Package=org.example.perf \

@@ -16,7 +16,7 @@ This page lists every user-facing input supported across the six `gatling` templ
 | Input | Type | Default | Target |
 | --- | --- | --- | --- |
 | `GatlingVersion` | `string` | `3.13.5` | `io.gatling.highcharts:gatling-charts-highcharts` and `io.gatling:gatling-test-framework`. |
-| `GatlingPicatinnyVersion` | `string` | `1.25.0` | `org.galaxio:gatling-picatinny_2.13` (Scala suffix `_2.13` across all six templates). |
+| `GatlingPicatinnyVersion` | `string` | `1.31.0` | `org.galaxio:gatling-picatinny_2.13` (Scala suffix `_2.13` across all six templates). |
 
 ## Runtime simulation and logging inputs (all templates)
 
@@ -64,7 +64,7 @@ Each input below is declared only in the templates that use the corresponding la
 | `KafkaPluginVersion` | `string` | `2.2.0` | `org.galaxio:gatling-kafka-plugin_2.13` version. |
 | `KafkaStreamsVersion` | `string` | `3.9.2` | `org.apache.kafka:kafka-streams` version (resolved from Maven Central; matches the version pulled transitively by `gatling-kafka-plugin` `1.3.0`). |
 | `JdbcPluginEnabled` | `string` | `"false"` | Enables `plugins/jdbc` overlay, `simulation.conf` DB keys, and JDBC/PostgreSQL dependencies. |
-| `JdbcPluginVersion` | `string` | `1.5.0` | `org.galaxio:gatling-jdbc-plugin_2.13` version. |
+| `JdbcPluginVersion` | `string` | `1.8.0` | `org.galaxio:gatling-jdbc-plugin_2.13` version. |
 | `PostgresDriverVersion` | `string` | `42.7.13` | `org.postgresql:postgresql` driver version. |
 | `AmqpPluginEnabled` | `string` | `"false"` | Enables `plugins/amqp` overlay, `simulation.conf` AMQP keys, and AMQP dependency. |
 | `AmqpPluginVersion` | `string` | `1.3.0` | `org.galaxio:gatling-amqp-plugin_2.13` version. |

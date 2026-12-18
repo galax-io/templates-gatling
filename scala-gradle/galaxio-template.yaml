@@ -42,7 +42,7 @@ inputs:
     default: 3.13.5.4
   GatlingPicatinnyVersion:
     type: string
-    default: 1.25.0
+    default: 1.31.0
   BaseUrl:
     type: string
     default: http://localhost
@@ -99,7 +99,7 @@ inputs:
     default: "false"
   JdbcPluginVersion:
     type: string
-    default: 1.5.0
+    default: 1.8.0
   PostgresDriverVersion:
     type: string
     default: 42.7.13
@@ -117,7 +117,7 @@ inputs:
     default: "false"
   AmqpPluginVersion:
     type: string
-    default: 1.3.0
+    default: 1.4.0
   AmqpHost:
     type: string
     default: localhost

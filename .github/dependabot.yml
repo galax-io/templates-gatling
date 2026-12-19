@@ -11,6 +11,8 @@ updates:
       github-actions:
         patterns:
           - "*"
+    commit-message:
+      prefix: "ci(deps)"
   - package-ecosystem: docker
     directory: /.github/integration
     schedule:
@@ -18,3 +20,5 @@ updates:
       day: wednesday
       time: "01:20"
       timezone: Etc/UTC
+    commit-message:
+      prefix: "chore(deps)"

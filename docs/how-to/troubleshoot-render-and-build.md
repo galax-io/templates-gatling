@@ -6,13 +6,12 @@ Use the steps below when a rendered Gatling project fails to compile, resolve de
 
 `Package` and `PackagePath` were overridden inconsistently, so the directory path does not match the `package` declaration inside the source files.
 
-Re-render with matching values (use `--if-exists overwrite` if rendering into the same directory):
+Re-render with matching values into an empty directory (rendering over the old project overwrites your edits and leaves the old source files in place):
 
 ```bash
 galaxio template init gatling/scala-sbt \
   --set Package=org.example.perf \
   --set PackagePath=org/example/perf \
-  --if-exists overwrite \
   -d ./perf-tests
 ```
 
@@ -20,13 +19,12 @@ galaxio template init gatling/scala-sbt \
 
 `NameWord` contains characters that are invalid in a Java, Scala, or Kotlin identifier (such as hyphens, spaces, or dots).
 
-Keep hyphens or spaces in `Name` if needed, and re-render with an alphanumeric identifier in `NameWord`:
+Keep hyphens or spaces in `Name` if needed, and re-render into an empty directory with an alphanumeric identifier in `NameWord`:
 
 ```bash
 galaxio template init gatling/scala-sbt \
   --set Name=orders-api \
   --set NameWord=ordersApi \
-  --if-exists overwrite \
   -d ./perf-tests
 ```
 

@@ -85,11 +85,11 @@ inputs:
     type: string
     default: 3.9.2
     description: >-
-      Pins org.apache.kafka:kafka-streams in the Kafka overlay. The default matches the
-      version gatling-kafka-plugin 2.2.0 already pulls through kafka-streams-scala, so
-      leaving it alone changes nothing; override it to hold Kafka Streams at a different
-      version. Apache coordinates resolve from Maven Central (a -ce build would also
-      need the Confluent repository).
+      Version of org.apache.kafka:kafka-streams, which the Kafka overlay adds to the build
+      itself; gatling-kafka-plugin 2.2.0 brings only kafka-clients. The default equals
+      that kafka-clients version. Keep the two equal: with a higher value Gradle and sbt
+      raise kafka-clients too, and Maven leaves the versions different. Apache coordinates
+      resolve from Maven Central (a -ce build would also need the Confluent repository).
   KafkaTopic:
     type: string
     default: myTopic

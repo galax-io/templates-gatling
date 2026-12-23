@@ -62,7 +62,7 @@ Each input below is declared only in the templates that use the corresponding la
 | --- | --- | --- | --- |
 | `KafkaPluginEnabled` | `string` | `"false"` | Enables `plugins/kafka` overlay, `simulation.conf` Kafka keys, Confluent repo, and Kafka dependencies. |
 | `KafkaPluginVersion` | `string` | `2.2.0` | `org.galaxio:gatling-kafka-plugin_2.13` version. |
-| `KafkaStreamsVersion` | `string` | `3.9.2` | `org.apache.kafka:kafka-streams` version (resolved from Maven Central; matches the version pulled transitively by `gatling-kafka-plugin` `1.3.0`). |
+| `KafkaStreamsVersion` | `string` | `3.9.2` | `org.apache.kafka:kafka-streams` version (resolved from Maven Central; matches the `kafka-clients` version that `gatling-kafka-plugin` `2.2.0` depends on). |
 | `JdbcPluginEnabled` | `string` | `"false"` | Enables `plugins/jdbc` overlay, `simulation.conf` DB keys, and JDBC/PostgreSQL dependencies. |
 | `JdbcPluginVersion` | `string` | `1.8.0` | `org.galaxio:gatling-jdbc-plugin_2.13` version. |
 | `PostgresDriverVersion` | `string` | `42.7.13` | `org.postgresql:postgresql` driver version. |

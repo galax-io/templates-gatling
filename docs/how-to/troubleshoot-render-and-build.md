@@ -34,7 +34,7 @@ galaxio template init gatling/scala-sbt \
 
 If a plugin version cannot be resolved from Maven Central or your corporate mirror:
 
-- Override the version at render time (for example `--set KafkaPluginVersion=1.3.0`) using a version published on Maven Central.
+- Override the version at render time (for example `--set KafkaPluginVersion=2.2.0`) using a version published on Maven Central.
 - If you pinned `KafkaPluginVersion` below `1.3.0`, verify your mirror proxies `https://packages.confluent.io/maven/`.
 
 ## Build fails behind a corporate artifact mirror

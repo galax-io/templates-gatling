@@ -16,7 +16,7 @@ First-time renders are almost always run locally or in a new CI environment befo
 
 ## Why the Kafka overlay still declares `packages.confluent.io`
 
-From `gatling-kafka-plugin` `1.3.0`, the plugin resolves `kafka-clients` and `kafka-streams-scala` from Maven Central, and `KafkaStreamsVersion` pins `org.apache.kafka:kafka-streams` from Maven Central as well. Under those defaults, the Confluent repository is not required.
+From `gatling-kafka-plugin` `1.3.0`, the plugin resolves `kafka-clients` from Maven Central, and `KafkaStreamsVersion` pins `org.apache.kafka:kafka-streams` from Maven Central as well. Under those defaults, the Confluent repository is not required.
 
 The repository declaration remains in the generated build files for two downstream cases: teams pinning `KafkaPluginVersion` below `1.3.0` (which transitively require Confluent-hosted artifacts), and teams adding Schema-Registry-backed Avro serialization (`io.confluent:kafka-avro-serializer` and `io.confluent:kafka-streams-avro-serde`). Keeping the repository entry behind `KafkaPluginEnabled` avoids polluting non-Kafka builds while sparing Kafka users from hunting down repository URLs later.
 

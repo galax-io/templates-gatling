@@ -147,7 +147,7 @@ The JDBC overlay also pulls the PostgreSQL driver, pinned by `PostgresDriverVers
 `KafkaStreamsVersion` (`3.9.2`) — see the note below.
 <!-- inputs-plugins-end -->
 
-> **Note on Kafka and `packages.confluent.io`:** From `gatling-kafka-plugin` `1.3.0`, `kafka-clients` and `kafka-streams-scala` resolve from Maven Central. Generated Kafka builds still declare `https://packages.confluent.io/maven/` for `KafkaPluginVersion < 1.3.0` and optional Schema-Registry Avro serializers — see [How to test Kafka, PostgreSQL (JDBC), or RabbitMQ (AMQP) alongside HTTP](docs/how-to/enable-plugins.md) and [About design decisions and pack invariants](docs/explanation/design-decisions.md).
+> **Note on Kafka and `packages.confluent.io`:** From `gatling-kafka-plugin` `1.3.0`, `kafka-clients` resolves from Maven Central. Generated Kafka builds still declare `https://packages.confluent.io/maven/` for `KafkaPluginVersion < 1.3.0` and optional Schema-Registry Avro serializers — see [How to test Kafka, PostgreSQL (JDBC), or RabbitMQ (AMQP) alongside HTTP](docs/how-to/enable-plugins.md) and [About design decisions and pack invariants](docs/explanation/design-decisions.md).
 
 ## Contributing
 

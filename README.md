@@ -46,7 +46,7 @@ See [Templates and Pack Reference](docs/reference/templates.md) for generated pr
 
 ### Render-time vs runtime versions
 
-**Pack version** (`0.16.8`) is render-time metadata: `galaxio-cli` resolves this
+**Pack version** (`0.16.9`) is render-time metadata: `galaxio-cli` resolves this
 version when you run `galaxio template init gatling/<template>` and downloads the matching pack
 from the registry.
 
@@ -65,16 +65,16 @@ compatible CLI version.
 
 ### Version table
 
-Pack `0.16.8` · Gatling `3.13.5` · Picatinny `1.31.0`
+Pack `0.16.9` · Gatling `3.13.5` · Picatinny `1.31.0`
 
 | Template | Language | Build tool | Template version | Gatling | Picatinny |
 |---|---|---|---|---|---|
-| `scala-sbt` | Scala | sbt | `0.4.3` | `3.13.5` | `1.31.0` |
-| `scala-gradle` | Scala | Gradle | `0.4.3` | `3.13.5` | `1.31.0` |
-| `java-maven` | Java | Maven | `0.4.2` | `3.13.5` | `1.31.0` |
-| `java-gradle` | Java | Gradle | `0.4.2` | `3.13.5` | `1.31.0` |
-| `kotlin-maven` | Kotlin | Maven | `0.4.2` | `3.13.5` | `1.31.0` |
-| `kotlin-gradle` | Kotlin | Gradle | `0.4.2` | `3.13.5` | `1.31.0` |
+| `scala-sbt` | Scala | sbt | `0.4.4` | `3.13.5` | `1.31.0` |
+| `scala-gradle` | Scala | Gradle | `0.4.4` | `3.13.5` | `1.31.0` |
+| `java-maven` | Java | Maven | `0.4.3` | `3.13.5` | `1.31.0` |
+| `java-gradle` | Java | Gradle | `0.4.3` | `3.13.5` | `1.31.0` |
+| `kotlin-maven` | Kotlin | Maven | `0.4.3` | `3.13.5` | `1.31.0` |
+| `kotlin-gradle` | Kotlin | Gradle | `0.4.3` | `3.13.5` | `1.31.0` |
 
 All templates share the same Gatling and Picatinny defaults; the script validates this on every run.
 See [`galaxio-pack.yaml`](galaxio-pack.yaml) for the authoritative template version list.

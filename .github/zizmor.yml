@@ -1,0 +1,19 @@
+# Narrow zizmor exclusions for pre-existing findings.
+rules:
+  artipacked:
+    ignore:
+      # release.yml and tag-versions.yml are untouched in this rollout.
+      - release.yml
+      - tag-versions.yml
+  cache-poisoning:
+    ignore:
+      # Pre-existing actions/cache and setup-go caching in ci.yml (out of scope for reusable workflow adoption).
+      - ci.yml
+  self-repository:
+    ignore:
+      # actionlint 1.7.12 requires './...' and rejects zizmor's '$/...' syntax.
+      - ci.yml
+  superfluous-actions:
+    ignore:
+      # release.yml is untouched in this rollout.
+      - release.yml

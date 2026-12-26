@@ -1,6 +1,33 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# The lines of a build log that say a file could not be fetched: a refusal (429, 5xx, a timeout) or an absent file.
+download_failure='Could not (GET|HEAD) |Could not download |Could not find .+\.(jar|pom) \(|Could not (find|transfer) artifact |Failed to fetch https?://|[Ee]rror downloading |download error: '
+
+# report_build_failure <build> <log>: says why a build failed. A failed download proves nothing about the code of the
+# template, so it is named apart from a build that ran and failed. Both fail the check.
+report_build_failure() {
+  local build="$1" log="$2"
+  if grep -qE "${download_failure}" "${log}"; then
+    echo "FAIL: ${template} ${build} build: a download failed, so the template was not checked." >&2
+    grep -m 5 -E "${download_failure}" "${log}" >&2
+    echo "      If the address opens, run the job again; if it does not, the version in the template is wrong." >&2
+  else
+    echo "FAIL: ${template} ${build} build: the build failed, see its output above." >&2
+  fi
+}
+
+# require_diagnostics <log>: the behavioural half of the logback binding guard. The render sets
+# DiagnosticsEnabled=true, so Utility.diagnostics() of the Debug simulation must reach the console. A logger that is
+# present but off (level="OFF") or unwired (no appender-ref) passes the check of the file and is caught only here.
+# It says something only about a build that passed.
+require_diagnostics() {
+  grep -qF 'max heap' "$1" && return
+  echo "FAIL: ${template} ran with picatinny diagnostics enabled but emitted no diagnostics" >&2
+  echo "      block — the org.galaxio.gatling.diagnostics binding is present but not live." >&2
+  return 1
+}
+
 template="${1:?template name is required}"
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -14,6 +41,7 @@ default_dir="${render_root}/default"
 override_dir="${render_root}/override"
 kafka_dir="${render_root}/kafka"
 compile_log="${render_root}/compile.log"
+kafka_log="${render_root}/kafka-compile.log"
 start_time="$(date +%s)"
 
 expected_picatinny_version="$(awk -F': ' '$1 == "GatlingPicatinnyVersion" { print $2 }' "${values_file}")"
@@ -211,14 +239,10 @@ set +e
 compile_status=$?
 set -e
 
-# Behavioural half of the binding guard: the render sets DiagnosticsEnabled=true, so
-# Utility.diagnostics() in the Debug simulation must actually reach the console through
-# the logback binding. A logger that is present but disabled (level="OFF") or unwired
-# (no appender-ref) still satisfies the grep above and is only caught here.
-if ! grep -qF 'max heap' "${compile_log}"; then
-  echo "FAIL: ${template} ran with picatinny diagnostics enabled but emitted no diagnostics" >&2
-  echo "      block — the org.galaxio.gatling.diagnostics binding is present but not live." >&2
-  exit 1
+if [[ "${compile_status}" -eq 0 ]]; then
+  require_diagnostics "${compile_log}"
+else
+  report_build_failure base "${compile_log}"
 fi
 
 # Regression guard: logback must not dump its own config status to the console.
@@ -258,10 +282,14 @@ if [[ -d "${plugin_source_dir}" ]]; then
   (
     cd "${kafka_dir}"
     set -o pipefail
-    eval "${build_only_cmd}" 2>&1 | tee -a "${compile_log}"
+    eval "${build_only_cmd}" 2>&1 | tee "${kafka_log}"
   )
   kafka_compile_status=$?
   set -e
+  cat "${kafka_log}" >>"${compile_log}"
+  if [[ "${kafka_compile_status}" -ne 0 ]]; then
+    report_build_failure Kafka "${kafka_log}"
+  fi
 fi
 
 duration="$(($(date +%s) - start_time))"

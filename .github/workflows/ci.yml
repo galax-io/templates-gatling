@@ -167,6 +167,9 @@ jobs:
       - name: Test the tagging of versions
         run: bash ./.github/scripts/tag-versions_test.sh
 
+      - name: Test the verdict of the smoke script
+        run: bash ./.github/scripts/run-template-smoke_test.sh
+
       - name: Test the release workflows
         run: bash ./scripts/release_workflow_test.sh
 
@@ -293,7 +296,9 @@ jobs:
         if: matrix.build_tool == 'maven'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.m2/repository
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
           key: ${{ runner.os }}-maven-${{ matrix.template }}-${{ hashFiles('.github/template-smoke-values.yaml', format('{0}/galaxio-template.yaml', matrix.template), format('{0}/files/pom.xml', matrix.template), format('{0}/files/.mvn/wrapper/maven-wrapper.properties', matrix.template)) }}
           restore-keys: |
             ${{ runner.os }}-maven-${{ matrix.template }}-
@@ -310,6 +315,20 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-${{ matrix.template }}-
             ${{ runner.os }}-gradle-
+
+      # Gradle deletes what no build used for 30 days. A cache of this job is saved once per key and never again, so
+      # past that age the first build deletes the Kafka jars and the second one downloads them in every run.
+      - name: Keep every file of the Gradle cache
+        if: matrix.build_tool == 'gradle'
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat >~/.gradle/init.d/keep-cache.gradle <<'GRADLE'
+          beforeSettings { settings ->
+            settings.caches {
+              cleanup = Cleanup.DISABLED
+            }
+          }
+          GRADLE
 
       - name: Cache sbt, ivy, and coursier
         if: matrix.build_tool == 'sbt'

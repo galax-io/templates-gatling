@@ -141,7 +141,7 @@ sbt_templates=(scala-sbt)
 gatling_version="$(agreed_default GatlingVersion "${all_templates[@]}")"
 picatinny_version="$(agreed_default GatlingPicatinnyVersion "${all_templates[@]}")"
 kafka_plugin_version="$(agreed_default KafkaPluginVersion "${all_templates[@]}")"
-kafka_streams_version="$(agreed_default KafkaStreamsVersion "${all_templates[@]}")"
+agreed_default KafkaStreamsVersion "${all_templates[@]}" >/dev/null
 jdbc_plugin_version="$(agreed_default JdbcPluginVersion "${all_templates[@]}")"
 amqp_plugin_version="$(agreed_default AmqpPluginVersion "${all_templates[@]}")"
 postgres_driver_version="$(agreed_default PostgresDriverVersion "${all_templates[@]}")"
@@ -264,8 +264,7 @@ inputs_plugins_block="<!-- inputs-plugins-start -->
 | AMQP | \`AmqpPluginEnabled\` | \`AmqpPluginVersion\` | \`${amqp_plugin_version}\` |
 
 The JDBC overlay also pulls the PostgreSQL driver, pinned by \`PostgresDriverVersion\`
-(\`${postgres_driver_version}\`), and the Kafka overlay pins \`org.apache.kafka:kafka-streams\` with
-\`KafkaStreamsVersion\` (\`${kafka_streams_version}\`) — see the note below.
+(\`${postgres_driver_version}\`). \`KafkaStreamsVersion\` is deprecated and has no effect.
 <!-- inputs-plugins-end -->"
 
 # -- Replace the owned blocks in README.md (python3 stdlib only) -------------

@@ -89,11 +89,9 @@ inputs:
     type: string
     default: 3.9.2
     description: >-
-      Version of org.apache.kafka:kafka-streams, which the Kafka overlay adds to the build
-      itself; gatling-kafka-plugin 2.2.0 brings only kafka-clients. The default equals
-      that kafka-clients version. Keep the two equal: with a higher value Gradle and sbt
-      raise kafka-clients too, and Maven leaves the versions different. Apache coordinates
-      resolve from Maven Central (a -ce build would also need the Confluent repository).
+      Deprecated, has no effect: the Kafka overlay no longer adds org.apache.kafka:kafka-streams,
+      as gatling-kafka-plugin does not use it. The input stays so that commands that set it keep
+      working. If your own code uses Kafka Streams, add the dependency to the generated build file.
   KafkaTopic:
     type: string
     default: myTopic

@@ -41,7 +41,6 @@ dependencies {
   gatling("org.galaxio:gatling-picatinny_2.13:{{ .GatlingPicatinnyVersion }}")
 {{- if eq .KafkaPluginEnabled "true" }}
   gatling("org.galaxio:gatling-kafka-plugin_2.13:{{ .KafkaPluginVersion }}")
-  gatling("org.apache.kafka:kafka-streams:{{ .KafkaStreamsVersion }}")
 {{- end }}
 {{- if eq .JdbcPluginEnabled "true" }}
   gatling("org.galaxio:gatling-jdbc-plugin_2.13:{{ .JdbcPluginVersion }}")

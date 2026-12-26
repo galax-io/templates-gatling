@@ -274,6 +274,11 @@ if [[ -d "${plugin_source_dir}" ]]; then
   # build file must reference kafka plugin dep
   grep -R "gatling-kafka-plugin" "${kafka_dir}/${picatinny_file}" >/dev/null
 
+  if grep -q "kafka-streams" "${kafka_dir}/${picatinny_file}"; then
+    echo "FAIL: ${template} adds kafka-streams to a Kafka build" >&2
+    exit 1
+  fi
+
   if [[ -n "${wrapper_file}" ]]; then
     chmod +x "${kafka_dir}/${wrapper_file}"
   fi

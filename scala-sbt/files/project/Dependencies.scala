@@ -11,7 +11,6 @@ object Dependencies {
 {{- if eq .KafkaPluginEnabled "true" }}
   lazy val kafkaPlugin: Seq[ModuleID] = Seq(
     "org.galaxio" %% "gatling-kafka-plugin" % "{{ .KafkaPluginVersion }}",
-    "org.apache.kafka" % "kafka-streams" % "{{ .KafkaStreamsVersion }}",
   )
 {{- end }}
 {{- if eq .JdbcPluginEnabled "true" }}

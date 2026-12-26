@@ -170,6 +170,9 @@ jobs:
       - name: Test the verdict of the smoke script
         run: bash ./.github/scripts/run-template-smoke_test.sh
 
+      - name: Test the verdict of this workflow
+        run: bash ./scripts/verify_workflow_test.sh
+
       - name: Test the release workflows
         run: bash ./scripts/release_workflow_test.sh
 
@@ -446,3 +449,26 @@ jobs:
       - name: Stop services
         if: always()
         run: docker compose -f .github/integration/docker-compose.yml down -v
+
+  # The one check of this workflow that main requires. A job skipped for its scope is a pass; a failed or a cancelled
+  # one is not. A new job goes into the list: scripts/verify_workflow_test.sh refuses a job that is not in it.
+  verify:
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs:
+      - changes
+      - lint
+      - versioning
+      - build-galaxio
+      - pack-validate
+      - template-smoke
+      - integration
+    steps:
+      - name: Verdict
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+          jq -e 'length > 0 and all(.[]; .result == "success" or .result == "skipped")' <<<"$NEEDS" >/dev/null

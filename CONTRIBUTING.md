@@ -1,6 +1,6 @@
 # Contributing to `templates-gatling`
 
-Contributor workflow, local verification scripts, and CI rules for modifying templates, scripts, or manifests in this repository. Commands and boundaries live in [AGENTS.md](AGENTS.md), the principles in [the repository constitution](.specify/memory/constitution.md).
+Contributor workflow, local verification scripts, and CI rules for modifying templates, scripts, or manifests in this repository. Boundaries live in [AGENTS.md](AGENTS.md), the principles in [the repository constitution](.specify/memory/constitution.md).
 
 ## Prerequisites and hooks
 
@@ -58,8 +58,8 @@ When changing files under any template directory:
 
 ```bash
 bash .github/scripts/update-readme-compat.sh
-bash .github/scripts/check-template-version-bump_test.sh
 bash scripts/check-speckit.sh
+rc=0; for t in scripts/*_test.sh .githooks/*_test.sh .github/scripts/*_test.sh; do bash "$t" || rc=1; done; [ "$rc" = 0 ]
 ```
 
 CI (`.github/workflows/ci.yml`, `format.yml`, `speckit.yml`) runs `shellcheck .github/scripts/*.sh`, `shfmt -i 2 -ci -d`, `actionlint`, `check-template-version-bump.sh`, `update-readme-compat.sh` diff check, `scripts/check-speckit.sh`, `galaxio template validate local:.`, smoke suites, and integration tests. Tag pushes `vX.Y.Z` run `.github/workflows/release.yml` using `cliff.toml`, requiring the tag commit to be reachable from `main` or `release/*` and the tag version (without `v`) to match `version:` in `galaxio-pack.yaml`.

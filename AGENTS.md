@@ -12,30 +12,6 @@ Principal Engineer: Gatling in Scala, Java and Kotlin, sbt, Maven and Gradle, ga
 
 Gatling 3.13.x with gatling-picatinny; Scala 2.13, Java 17, Kotlin 2.x; sbt, Maven and Gradle; templates rendered by the galaxio CLI's `go-template` engine; bash scripts under `.github/scripts/`; Docker Compose services (WireMock, Postgres, RabbitMQ, Redpanda) for integration.
 
-## Commands
-
-```bash
-# hooks        scripts/install-hooks.sh once per clone (brew install lefthook shfmt); the hook runs lefthook.yml, CI checks the same
-# test         rc=0; for t in scripts/*_test.sh .githooks/*_test.sh .github/scripts/*_test.sh; do bash "$t" || rc=1; done; [ "$rc" = 0 ]
-# validate     galaxio template validate local:.
-# versioning   bash .github/scripts/check-template-version-bump.sh      # compares with origin/main
-# readme       bash .github/scripts/update-readme-compat.sh             # regenerates the README blocks
-
-# Render: point a temporary registry at this copy (CONTRIBUTING.md, "Validate pack rendering locally"), then
-galaxio template init gatling/scala-sbt -d <dir> --values .github/template-smoke-values.yaml --set KafkaPluginEnabled=true
-
-# Smoke: render template, verify expected files, run Debug simulation vs WireMock (Docker + galaxio on PATH).
-bash .github/scripts/run-template-smoke.sh scala-sbt   # any of the 6 template names
-
-# Integration: render scala-sbt with plugin, compile, run Debug simulation vs real services.
-# Services: WireMock + Postgres + RabbitMQ + Redpanda (docker-compose.yml in .github/integration/).
-docker compose -f .github/integration/docker-compose.yml up -d --wait
-bash .github/scripts/run-integration-test.sh kafka   # or: jdbc | amqp
-docker compose -f .github/integration/docker-compose.yml down
-```
-
-A change is done when the tests above pass and the jobs of `lefthook.yml`, the formatters and linters, find nothing; run them by hand where the hook does not run. The `# release-check` lines are what the release checks besides: run one when the change touches what it checks.
-
 ## Structure
 
 `galaxio-pack.yaml` -> the pack and template versions; `<template>/galaxio-template.yaml` -> inputs and `files:`; `<template>/files/` -> the base project; `<template>/plugins/{kafka,jdbc,amqp}/` -> overlays; `.github/scripts/` -> version-bump checker with its test, README generator, smoke and integration runners; `.github/integration/` -> services; `docs/`, `CONTRIBUTING.md` -> user and contributor docs.
@@ -46,14 +22,14 @@ A change is done when the tests above pass and the jobs of `lefthook.yml`, the f
 
 ## Test Model
 
-The test rules are the constitution's Principle IV; this is how each layer runs.
+The test rules are the constitution's Principle IV; this is what each layer covers.
 
-| Layer | What it covers | Run |
-|---|---|---|
-| scripts | the version-bump checker, git hook and kit check, hermetic bash suites | the `# test` line |
-| pack | the manifests | `galaxio template validate local:.` |
-| smoke | each template rendered (default, override, Kafka), compiled, `Debug` run against WireMock (Docker) | `bash .github/scripts/run-template-smoke.sh <template>` |
-| integration | plugin overlays against real Postgres, RabbitMQ and Redpanda (Docker) | `bash .github/scripts/run-integration-test.sh <plugin>` |
+| Layer | What it covers |
+|---|---|
+| scripts | the version-bump checker, git hook and kit check, hermetic bash suites |
+| pack | the manifests |
+| smoke | each template rendered (default, override, Kafka), compiled, `Debug` run against WireMock (Docker) |
+| integration | plugin overlays against real Postgres, RabbitMQ and Redpanda (Docker) |
 
 ## Boundaries
 

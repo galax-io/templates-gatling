@@ -49,7 +49,7 @@ fi
 copy raised
 for manifest in "$repo"/*/galaxio-template.yaml; do edit '/^  *KafkaPluginVersion:/,/default:/s/default: .*/default: 9.8.7/' "$manifest"; done
 edit 's/^version: .*/version: 7.7.7/' "$repo/galaxio-pack.yaml"
-out="$(update)"
+out="$(update)" || bad "the script ends well with new versions" "$out"
 # shellcheck disable=SC2016 # the backquotes are of Markdown
 if grep -qF '| Kafka | `KafkaPluginEnabled` | `KafkaPluginVersion` | `9.8.7` |' "$repo/README.md" && grep -qF '7.7.7' "$repo/README.md"; then
   ok "new versions reach the tables without python3"
@@ -80,6 +80,12 @@ refused() {
 }
 refused "a start mark is missing" '/<!-- inputs-common-start -->/d' inputs-common
 refused "an end mark is missing" '/<!-- inputs-plugins-end -->/d' inputs-plugins
+refused "the marks of a block are swapped" \
+  's/inputs-plugins-start/@@/;s/inputs-plugins-end/inputs-plugins-start/;s/@@/inputs-plugins-end/' inputs-plugins
+refused "a block starts inside another" \
+  '/<!-- inputs-common-end -->/d;s/^<!-- inputs-langtool-start -->$/&\
+<!-- inputs-common-end -->/' inputs-common
+refused "a mark is there twice on one line" 's/^<!-- compat-table-end -->$/& &/' compat-table
 refused "a mark is there twice" 's/^<!-- compat-table-start -->$/&\
 &/' compat-table
 

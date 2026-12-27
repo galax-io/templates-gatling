@@ -75,13 +75,14 @@ check "no changed template leaves the file as it is" patch "0.16.9 0.4.9 0.9.5 1
 
 pack twice
 change sbt
-bump patch >/dev/null
-bump patch >/dev/null
+if ! out="$(bump patch && bump patch)"; then
+  bad "a second run ends well" "$out"
+fi
 if [ "$(versions)" = "0.16.10 0.4.10 0.9.5 1.2.3" ]; then ok "a second run raises nothing more"; else bad "a second run raises nothing more" "$(versions)"; fi
 
 pack other-lines
 change sbt
-bump patch >/dev/null
+out="$(bump patch)" || bad "the run on one template ends well" "$out"
 if [ "$(git -C "$repo" diff --numstat -- galaxio-pack.yaml | cut -f1,2)" = $'2\t2' ]; then
   ok "only the lines of the versions change"
 else
@@ -112,7 +113,7 @@ for kind in "patch fix" "minor feat"; do
   pack "ci-$level"
   git -C "$repo" switch -q -c update
   change sbt maven
-  bump "$level" >/dev/null
+  out="$(bump "$level")" || bad "$level before the check of CI ends well" "$out"
   git -C "$repo" commit -q -am "$type(deps): update internal versions"
   if out="$(cd "$repo" && SKIP_FETCH=1 BASE=main bash "$here/check-template-version-bump.sh" 2>&1)"; then
     ok "CI takes $level for $type"

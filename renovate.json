@@ -27,7 +27,8 @@
         "/^[a-z-]+/galaxio-template\\.yaml$/",
         "/^\\.github/template-smoke-values\\.yaml$/",
         "docs/reference/inputs.md",
-        "docs/how-to/customize-inputs.md"
+        "docs/how-to/customize-inputs.md",
+        "docs/how-to/troubleshoot-render-and-build.md"
       ],
       "matchStrings": [
         "KafkaPluginVersion:\\s+(?:type: string\\s+default: )?(?<currentValue>\\d+\\.\\d+\\.\\d+)",

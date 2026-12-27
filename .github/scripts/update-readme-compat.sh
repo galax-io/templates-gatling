@@ -35,13 +35,23 @@ blocks=(compat-table inputs-common inputs-langtool inputs-plugins)
 # Each block must be there exactly once: a missing end mark would take the rest of the file with the block.
 for block in "${blocks[@]}"; do
   for mark in "<!-- ${block}-start -->" "<!-- ${block}-end -->"; do
-    count="$(grep -cF -- "${mark}" "${readme}" || true)"
+    count="$({ grep -oF -- "${mark}" "${readme}" || true; } | wc -l | tr -d ' ')"
     if [[ "${count}" != 1 ]]; then
       echo "ERROR: ${mark} appears ${count} times in README.md, not once" >&2
       exit 1
     fi
   done
 done
+# A block ends before the next one starts: otherwise the text between the marks is lost.
+misplaced="$(grep -oE '<!-- [a-z-]+-(start|end) -->' "${readme}" | awk '
+  { name = $2; sub(/-(start|end)$/, "", name) }
+  $2 ~ /-start$/ { if (open != "") { print open; exit } open = name; next }
+  { if (open != name) { print name; exit } open = "" }
+')"
+if [[ -n "${misplaced}" ]]; then
+  echo "ERROR: the marks of ${misplaced} are out of order in README.md" >&2
+  exit 1
+fi
 
 # -- Extract pack-level values -----------------------------------------------
 pack_version=$(grep -m1 '^version:' "${pack_yaml}" | awk '{print $2}')

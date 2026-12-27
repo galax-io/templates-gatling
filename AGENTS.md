@@ -14,7 +14,7 @@ Gatling 3.13.x with gatling-picatinny; Scala 2.13, Java 17, Kotlin 2.x; sbt, Mav
 
 ## Structure
 
-`galaxio-pack.yaml` -> the pack and template versions; `<template>/galaxio-template.yaml` -> inputs and `files:`; `<template>/files/` -> the base project; `<template>/plugins/{kafka,jdbc,amqp}/` -> overlays; `.github/scripts/` -> version-bump checker with its test, README generator, smoke and integration runners; `.github/integration/` -> services; `docs/`, `CONTRIBUTING.md` -> user and contributor docs.
+`galaxio-pack.yaml` -> the pack and template versions; `<template>/galaxio-template.yaml` -> inputs and `files:`; `<template>/files/` -> the base project; `<template>/plugins/{kafka,jdbc,amqp}/` -> overlays; `renovate.json` -> where the Galaxio versions are written and which are held back; `.github/galaxio-cli.version` -> the CLI of CI; `.github/scripts/` -> version-bump checker, the bump of changed templates, README generator, smoke and integration runners; `.github/integration/` -> services; `docs/`, `CONTRIBUTING.md` -> user and contributor docs.
 
 ## Architecture
 

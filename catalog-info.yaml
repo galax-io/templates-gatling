@@ -6,6 +6,7 @@ metadata:
   annotations:
     github.com/project-slug: galax-io/templates-gatling
     galaxio.io/uses.galaxio-cli: "api: CI builds the CLI and checks the templates with it"
+    galaxio.io/uses.demo-repository: "process: the library versions come from its commit with a green canary"
     galaxio.io/uses.gatling-picatinny: "api: template input GatlingPicatinnyVersion"
     galaxio.io/uses.gatling-kafka-plugin: "api: template inputs KafkaPluginEnabled/Version"
     galaxio.io/uses.gatling-jdbc-plugin: "api: template inputs JdbcPluginEnabled/Version"
@@ -18,6 +19,7 @@ spec:
   owner: galaxio
   dependsOn:
     - component:default/galaxio-cli
+    - component:default/demo-repository
     - component:default/gatling-picatinny
     - component:default/gatling-kafka-plugin
     - component:default/gatling-jdbc-plugin

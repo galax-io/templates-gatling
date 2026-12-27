@@ -1,0 +1,159 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabledManagers": [
+    "custom.regex"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^[a-z-]+/galaxio-template\\.yaml$/",
+        "/^\\.github/template-smoke-values\\.yaml$/",
+        "docs/reference/inputs.md",
+        "docs/how-to/customize-inputs.md"
+      ],
+      "matchStrings": [
+        "GatlingPicatinnyVersion:\\s+(?:type: string\\s+default: )?(?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "`GatlingPicatinnyVersion` \\| `string` \\| `(?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "--set GatlingPicatinnyVersion=(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "org.galaxio:gatling-picatinny",
+      "datasourceTemplate": "custom.demo-gatling-picatinny",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^[a-z-]+/galaxio-template\\.yaml$/",
+        "/^\\.github/template-smoke-values\\.yaml$/",
+        "docs/reference/inputs.md",
+        "docs/how-to/customize-inputs.md"
+      ],
+      "matchStrings": [
+        "KafkaPluginVersion:\\s+(?:type: string\\s+default: )?(?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "`KafkaPluginVersion` \\| `string` \\| `(?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "--set KafkaPluginVersion=(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "org.galaxio:gatling-kafka-plugin",
+      "datasourceTemplate": "custom.demo-gatling-kafka-plugin",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^[a-z-]+/galaxio-template\\.yaml$/",
+        "/^\\.github/template-smoke-values\\.yaml$/",
+        "docs/reference/inputs.md",
+        "docs/how-to/customize-inputs.md"
+      ],
+      "matchStrings": [
+        "JdbcPluginVersion:\\s+(?:type: string\\s+default: )?(?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "`JdbcPluginVersion` \\| `string` \\| `(?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "--set JdbcPluginVersion=(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "org.galaxio:gatling-jdbc-plugin",
+      "datasourceTemplate": "custom.demo-gatling-jdbc-plugin",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^[a-z-]+/galaxio-template\\.yaml$/",
+        "/^\\.github/template-smoke-values\\.yaml$/",
+        "docs/reference/inputs.md",
+        "docs/how-to/customize-inputs.md"
+      ],
+      "matchStrings": [
+        "AmqpPluginVersion:\\s+(?:type: string\\s+default: )?(?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "`AmqpPluginVersion` \\| `string` \\| `(?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "--set AmqpPluginVersion=(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "org.galaxio:gatling-amqp-plugin",
+      "datasourceTemplate": "custom.demo-gatling-amqp-plugin",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        ".github/galaxio-cli.version"
+      ],
+      "matchStrings": [
+        "^(?<currentValue>v\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "galax-io/galaxio-cli",
+      "packageNameTemplate": "https://github.com/galax-io/galaxio-cli",
+      "datasourceTemplate": "git-tags",
+      "versioningTemplate": "semver"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchDatasources": [
+        "git-tags"
+      ],
+      "matchPackageNames": [
+        "https://github.com/galax-io/galaxio-cli"
+      ],
+      "enabled": true,
+      "semanticCommitType": "ci"
+    },
+    {
+      "matchDatasources": [
+        "git-tags"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "internal versions"
+    },
+    {
+      "matchPackageNames": [
+        "org.galaxio:**"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "semanticCommitType": "fix",
+      "postUpgradeTasks": {
+        "commands": [
+          "bash .github/scripts/bump-changed-templates.sh patch",
+          "bash .github/scripts/update-readme-compat.sh"
+        ],
+        "fileFilters": [
+          "README.md",
+          "galaxio-pack.yaml"
+        ],
+        "executionMode": "branch"
+      }
+    },
+    {
+      "matchPackageNames": [
+        "org.galaxio:**"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "semanticCommitType": "feat",
+      "postUpgradeTasks": {
+        "commands": [
+          "bash .github/scripts/bump-changed-templates.sh minor",
+          "bash .github/scripts/update-readme-compat.sh"
+        ],
+        "fileFilters": [
+          "README.md",
+          "galaxio-pack.yaml"
+        ],
+        "executionMode": "branch"
+      }
+    },
+    {
+      "description": "BCKLG-1660: amqp-client of 1.4.0 replaces the Netty of Gatling, and the first HTTPS request ends the run",
+      "matchPackageNames": [
+        "org.galaxio:gatling-amqp-plugin"
+      ],
+      "allowedVersions": "!/^1\\.4\\.0$/"
+    }
+  ]
+}

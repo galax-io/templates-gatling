@@ -141,13 +141,16 @@ hanging default spreads to every project made from the pack.
 - `galaxio-cli` renders the pack. The manifests use `apiVersion: galaxio.io/v1`, `kind:
   TemplatePack` / `Template` and `engine: go-template`. A manifest field or template syntax the
   CLI does not support MUST NOT be introduced before a released `galaxio-cli` supports it; CI
-  builds the CLI at the tag pinned in `.github/workflows/ci.yml`, and raising that pin is a
-  deliberate change.
+  builds the CLI at the tag pinned in `.github/galaxio-cli.version`, and a pull request of the
+  version updates raises that pin to the latest release.
 - `gatling-picatinny`, `gatling-kafka-plugin`, `gatling-jdbc-plugin`, `gatling-amqp-plugin` and
   `sbt-schema-registry-plugin` (`catalog-info.yaml` `dependsOn`) are consumed through the inputs
   `GatlingPicatinnyVersion`, `KafkaPluginEnabled`/`Version`, `JdbcPluginEnabled`/`Version`,
   `AmqpPluginEnabled`/`Version`. A default MUST point to a released version of that library, and a
   breaking change in one of them is adopted here as a versioned `feat` of the pack.
+- The versions of `gatling-picatinny` and of the three plugins come from the commit of
+  `demo-repository` whose canary is green, so a template ships only versions checked together. A
+  broken version is held back in `renovate.json` by its exact number, with a reason and a task.
 - Every template's `logback.xml` MUST bind the `org.galaxio.gatling.diagnostics` logger, which the
   Picatinny startup banner and diagnostics write to; the smoke run fails without it.
 - `spec-kit-galaxio-bootstrap` supplies the Spec Kit kit under `.claude/skills`, `.agents/skills`
@@ -169,4 +172,4 @@ side does not support breaks every render that uses it.
 - A plan's Constitution Check names only the principles the change touches. An exception to a
   principle MUST be recorded in the plan's Complexity Tracking with an owner and a removal date.
 
-**Version**: 2.2.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-12-25
+**Version**: 2.3.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-12-27

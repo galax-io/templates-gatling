@@ -42,6 +42,7 @@ jobs:
           filters: |
             shared:
               - 'galaxio-pack.yaml'
+              - '.github/galaxio-cli.version'
 
             docs:
               - 'README.md'
@@ -164,6 +165,12 @@ jobs:
       - name: Test template version bump checker
         run: bash ./.github/scripts/check-template-version-bump_test.sh
 
+      - name: Test the bump of the changed templates
+        run: bash ./.github/scripts/bump-changed-templates_test.sh
+
+      - name: Test the README generator
+        run: bash ./.github/scripts/update-readme-compat_test.sh
+
       - name: Test the tagging of versions
         run: bash ./.github/scripts/tag-versions_test.sh
 
@@ -197,6 +204,13 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Read the version of galaxio-cli
+        id: cli
+        run: |
+          version="$(cat .github/galaxio-cli.version)"
+          [[ "${version}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "not a version: ${version}" >&2; exit 1; }
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
       # Use actions/checkout (not raw git clone) to fetch the pinned galaxio-cli
       # tag: it checks out tags cleanly (no "is not a commit" shallow-clone notice)
       # and lands go.sum inside the workspace so setup-go can key its cache on it.
@@ -205,13 +219,13 @@ jobs:
         with:
           persist-credentials: false
           repository: galax-io/galaxio-cli
-          ref: v0.10.5
+          ref: ${{ steps.cli.outputs.version }}
           path: galaxio-cli
 
       - name: Setup Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.25.x"
+          go-version-file: galaxio-cli/go.mod
           cache: true
           cache-dependency-path: galaxio-cli/go.sum
 

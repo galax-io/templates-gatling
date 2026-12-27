@@ -22,7 +22,7 @@
 #   inputs-langtool  — language and build-tool inputs
 #   inputs-plugins   — optional plugin module versions
 #
-# No external dependencies — uses only bash, grep, awk, python3 (stdlib only).
+# No external dependencies — uses only bash, grep, awk.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -32,13 +32,26 @@ pack_yaml="${repo_root}/galaxio-pack.yaml"
 # Every block this script owns. Each is delimited by <!-- <name>-start/end --> in README.md.
 blocks=(compat-table inputs-common inputs-langtool inputs-plugins)
 
-# Verify sentinels exist before proceeding
+# Each block must be there exactly once: a missing end mark would take the rest of the file with the block.
 for block in "${blocks[@]}"; do
-  if ! grep -q "<!-- ${block}-start -->" "${readme}"; then
-    echo "ERROR: <!-- ${block}-start --> not found in README.md" >&2
-    exit 1
-  fi
+  for mark in "<!-- ${block}-start -->" "<!-- ${block}-end -->"; do
+    count="$({ grep -oF -- "${mark}" "${readme}" || true; } | wc -l | tr -d ' ')"
+    if [[ "${count}" != 1 ]]; then
+      echo "ERROR: ${mark} appears ${count} times in README.md, not once" >&2
+      exit 1
+    fi
+  done
 done
+# A block ends before the next one starts: otherwise the text between the marks is lost.
+misplaced="$(grep -oE '<!-- [a-z-]+-(start|end) -->' "${readme}" | awk '
+  { name = $2; sub(/-(start|end)$/, "", name) }
+  $2 ~ /-start$/ { if (open != "") { print open; exit } open = name; next }
+  { if (open != name) { print name; exit } open = "" }
+')"
+if [[ -n "${misplaced}" ]]; then
+  echo "ERROR: the marks of ${misplaced} are out of order in README.md" >&2
+  exit 1
+fi
 
 # -- Extract pack-level values -----------------------------------------------
 pack_version=$(grep -m1 '^version:' "${pack_yaml}" | awk '{print $2}')
@@ -267,36 +280,25 @@ The JDBC overlay also pulls the PostgreSQL driver, pinned by \`PostgresDriverVer
 (\`${postgres_driver_version}\`). \`KafkaStreamsVersion\` is deprecated and has no effect.
 <!-- inputs-plugins-end -->"
 
-# -- Replace the owned blocks in README.md (python3 stdlib only) -------------
+# -- Replace the owned blocks in README.md ------------------------------------
 # Each block is staged to a file so the replacement text never passes through
-# a regex-substitution escape (\\1, \\g<1>) or another round of shell quoting.
+# another round of shell quoting.
 block_dir="$(mktemp -d)"
 trap 'rm -rf "${block_dir}"' EXIT
 # Each block name maps to the shell variable <name-with-underscores>_block, so the
 # blocks array is the single source of truth; a name with no matching variable fails
-# here under `set -u` instead of surfacing as a Python traceback later.
+# here under `set -u`.
 for block in "${blocks[@]}"; do
   block_var="${block//-/_}_block"
   printf '%s' "${!block_var}" >"${block_dir}/${block}"
 done
 
-python3 - "${readme}" "${block_dir}" "${blocks[@]}" <<'PYEOF'
-import pathlib, re, sys
-
-readme_path, block_dir = sys.argv[1], sys.argv[2]
-names = sys.argv[3:]
-
-content = pathlib.Path(readme_path).read_text()
-
-for name in names:
-    replacement = pathlib.Path(block_dir, name).read_text()
-    pattern = r"<!-- %s-start -->.*?<!-- %s-end -->" % (re.escape(name), re.escape(name))
-    content, count = re.subn(pattern, lambda _m: replacement, content, flags=re.DOTALL)
-    if count == 0:
-        sys.exit(f"ERROR: sentinel comments for {name} not found in README.md")
-    if count > 1:
-        sys.exit(f"ERROR: sentinel comments for {name} appear {count} times in README.md")
-
-pathlib.Path(readme_path).write_text(content)
-print("README.md updated.")
-PYEOF
+for block in "${blocks[@]}"; do
+  awk -v start="<!-- ${block}-start -->" -v end="<!-- ${block}-end -->" -v block="${block_dir}/${block}" '
+    index($0, start) { while ((getline line < block) > 0) print line; skip = 1 }
+    !skip { print }
+    index($0, end) { skip = 0 }
+  ' "${readme}" >"${block_dir}/README.md"
+  cat "${block_dir}/README.md" >"${readme}"
+done
+echo "README.md updated."

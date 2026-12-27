@@ -10,11 +10,11 @@ set -euo pipefail
 
 level="${1:-}"
 case "$level" in
-patch | minor) ;;
-*)
-  echo "usage: bump-changed-templates.sh patch|minor" >&2
-  exit 2
-  ;;
+  patch | minor) ;;
+  *)
+    echo "usage: bump-changed-templates.sh patch|minor" >&2
+    exit 2
+    ;;
 esac
 
 cd "$(git rev-parse --show-toplevel)"

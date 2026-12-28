@@ -29,39 +29,60 @@ mkdir -p "$tmp/bin"
 printf '#!/usr/bin/env bash\nexit 0\n' >"$tmp/bin/docker"
 cp "$tmp/bin/docker" "$tmp/bin/curl"
 
-# The stub galaxio renders the few files the smoke script looks for in a java-maven project. The wrapper it
-# renders prints $BASE_LOG and exits with $BASE_RC, or $KAFKA_LOG and $KAFKA_RC in the Kafka render.
+# The stub galaxio renders the few files the smoke script looks for in a java-maven or a scala-sbt project. The
+# build of java-maven is the wrapper it renders, the build of scala-sbt the stub sbt: both print $BASE_LOG and exit
+# with $BASE_RC, or $KAFKA_LOG and $KAFKA_RC in the Kafka render. $IGNORED names an input that the scala-sbt template
+# does not read, $DEFAULT_REQUESTS its default of DebugRequests.
 cat >"$tmp/bin/galaxio" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
 [ "$2" = init ] || exit 0
 word=ordersapi
 kind=BASE
+template="${3#gatling/}"
+scenario=HttpScenario
+requests="${DEFAULT_REQUESTS:-1}"
+example=true
 while [ "$#" -gt 0 ]; do
   case "$1" in
+    "${IGNORED:-none}="*) ;;
     --destination) dir="$2" ;;
     NameWord=*) word="${1#NameWord=}" ;;
     KafkaPluginEnabled=true) kind=KAFKA ;;
+    ScenarioObject=*) scenario="${1#ScenarioObject=}" ;;
+    DebugRequests=*) requests="${1#DebugRequests=}" ;;
+    HttpExampleEnabled=*) example="${1#HttpExampleEnabled=}" ;;
   esac
   shift
 done
-src="$dir/src/test/java/org/example/performance/$word"
-mkdir -p "$src/cases" "$src/scenarios" "$dir/src/test/resources"
-echo "orders-api orders-api-java-maven org.example.performance Utility.banner(" |
-  tee "$src/Debug.java" "$src/Stability.java" >"$src/MaxPerformance.java"
+case "$template" in
+  java-maven) ext=java name=orders-api-java-maven ;;
+  scala-sbt) ext=scala name=orders-api-set ;;
+esac
+src="$dir/src/test/$ext/org/example/performance/$word"
+mkdir -p "$src/cases" "$src/scenarios" "$dir/src/test/resources" "$dir/project"
+echo "orders-api $name org.example.performance Utility.banner( $scenario().inject( successfulRequests.count.gte($requests)" |
+  tee "$src/Debug.$ext" "$src/Stability.$ext" >"$src/MaxPerformance.$ext"
 echo '<logger name="org.galaxio.gatling.diagnostics"/>' >"$dir/src/test/resources/logback.xml"
 echo "<picatinny.version>${PICATINNY}</picatinny.version> gatling-kafka-plugin" >"$dir/pom.xml"
-if [ "$kind" = KAFKA ]; then touch "$src/cases/KafkaActions.java" "$src/scenarios/KafkaScenario.java"; fi
+echo "\"gatling-picatinny\" % \"${PICATINNY}\" gatling-kafka-plugin" >"$dir/project/Dependencies.scala"
+touch "$dir/build.sbt"
+if [ "$example" = true ]; then touch "$src/cases/HttpActions.$ext" "$src/scenarios/HttpScenario.$ext"; fi
+if [ "$kind" = KAFKA ]; then touch "$src/cases/KafkaActions.$ext" "$src/scenarios/KafkaScenario.$ext"; fi
 printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$%s_LOG"\nexit "$%s_RC"\n' "$kind" "$kind" >"$dir/mvnw"
+STUB
+cat >"$tmp/bin/sbt" <<'STUB'
+#!/usr/bin/env bash
+exec bash ./mvnw
 STUB
 chmod +x "$tmp"/bin/*
 
 PICATINNY="$(awk -F': ' '$1 == "GatlingPicatinnyVersion" { print $2 }' "${repo_root}/.github/template-smoke-values.yaml")"
 export PICATINNY
 
-smoke() { # <base log> <base rc> <kafka log> <kafka rc>; sets $out and $rc
+smoke() { # <base log> <base rc> <kafka log> <kafka rc> [<template>]; sets $out and $rc
   out="$(PATH="$tmp/bin:$PATH" GITHUB_WORKSPACE="$repo_root" RUNNER_TEMP="$(mktemp -d "$tmp/run.XXXX")" GITHUB_STEP_SUMMARY="" \
-  BASE_LOG="$1" BASE_RC="$2" KAFKA_LOG="$3" KAFKA_RC="$4" bash "$script" java-maven 2>&1)"
+  BASE_LOG="$1" BASE_RC="$2" KAFKA_LOG="$3" KAFKA_RC="$4" bash "$script" "${5:-java-maven}" 2>&1)"
   rc=$?
 }
 
@@ -93,6 +114,17 @@ check "a compile error is not called a download" "$([ "$rc" -eq 1 ] && grep -q '
 
 smoke 'a run without the block' 0 'compiled' 0
 check "a build that passes without diagnostics still fails" "$([ "$rc" -eq 1 ] && grep -q 'emitted no diagnostics' <<<"$out" && echo 0 || echo 1)" "rc=$rc out=$out"
+
+smoke 'max heap' 0 'compiled' 0 scala-sbt
+check "a scala-sbt template that runs the given scenario passes" "$rc" "rc=$rc out=$out"
+
+for input in ScenarioObject DebugRequests HttpExampleEnabled; do
+  IGNORED="$input" smoke 'max heap' 0 'compiled' 0 scala-sbt
+  check "a scala-sbt template that ignores $input fails" "$([ "$rc" -eq 1 ] && grep -q "FAIL: scala-sbt ignores $input" <<<"$out" && echo 0 || echo 1)" "rc=$rc out=$out"
+done
+
+DEFAULT_REQUESTS=0 smoke 'max heap' 0 'compiled' 0 scala-sbt
+check "a scala-sbt template with another default project fails" "$([ "$rc" -eq 1 ] && grep -q 'FAIL: scala-sbt changed the project of its defaults' <<<"$out" && echo 0 || echo 1)" "rc=$rc out=$out"
 
 echo "ci.yml"
 

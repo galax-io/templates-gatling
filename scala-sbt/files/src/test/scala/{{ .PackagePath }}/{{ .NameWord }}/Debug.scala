@@ -18,7 +18,7 @@ class Debug extends Simulation {
   org.galaxio.gatling.utils.Utility.diagnostics()
 
   setUp(
-    HttpScenario().inject(atOnceUsers(1)),
+    {{ .ScenarioObject }}().inject(atOnceUsers(1)),
 {{- if eq .KafkaPluginEnabled "true" }}
     KafkaScenario().inject(atOnceUsers(1)),
 {{- end }}
@@ -42,7 +42,7 @@ class Debug extends Simulation {
   ).maxDuration(testDuration)
     .assertions(
       global.failedRequests.count.lte(0),
-      global.successfulRequests.count.gte(1),
+      global.successfulRequests.count.gte({{ .DebugRequests }}),
     )
 
 }

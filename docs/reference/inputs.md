@@ -54,6 +54,16 @@ Each input below is declared only in the templates that use the corresponding la
 | `GatlingMavenPluginVersion` | `string` | `4.21.10` | `java-maven`, `kotlin-maven` | `io.gatling:gatling-maven-plugin` version in `pom.xml`. |
 | `GatlingGradlePluginVersion` | `string` | `3.13.5.4` | `scala-gradle`, `java-gradle`, `kotlin-gradle` | `io.gatling.gradle` plugin version in `build.gradle` / `build.gradle.kts` (tracks `GatlingVersion` `3.13.5.x`). |
 
+## Scenario inputs (`scala-sbt`)
+
+These inputs name the scenario that `Debug`, `Stability`, and `MaxPerformance` run. `galaxio generate --init` passes all three, so that the simulations run the scenario it generates. With the defaults, the project sends the example request `GET /`.
+
+| Input | Type | Default | Constraint / Effect |
+| --- | --- | --- | --- |
+| `ScenarioObject` | `string` | `HttpScenario` | Object in the package `<Package>.<NameWord>.scenarios` whose `apply()` returns a `ScenarioBuilder`. All three simulations run it. |
+| `DebugRequests` | `string` | `"1"` | The least number of successful requests for `Debug` to pass: `global.successfulRequests.count.gte(<DebugRequests>)`. The requests of enabled plugins count too. |
+| `HttpExampleEnabled` | `string` | `"true"` | Renders the example `cases/HttpActions.scala` and `scenarios/HttpScenario.scala`. With `"false"`, set `ScenarioObject` to a scenario of your own: the simulations do not compile without one. |
+
 ## Optional plugin inputs (all templates)
 
 ### Enable flags and dependency pins

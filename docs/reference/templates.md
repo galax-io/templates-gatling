@@ -4,7 +4,7 @@ This page describes the six renderable templates in the `gatling` pack (`scala-s
 
 ## Generated project structure
 
-Every template renders base project files and applies conditional overlays under `plugins/kafka/`, `plugins/jdbc/`, and `plugins/amqp/` when the corresponding `*PluginEnabled` input evaluates to `"true"`.
+Every template renders base project files and applies conditional overlays under `plugins/kafka/`, `plugins/jdbc/`, and `plugins/amqp/` when the corresponding `*PluginEnabled` input evaluates to `"true"`. In `scala-sbt`, the example request `GET /` is an overlay too, `examples/http/`: `HttpExampleEnabled` turns it on, and it is on by default.
 
 ### Build files and paths by template
 
@@ -28,8 +28,8 @@ In the source root `<sourceRoot>/<PackagePath>/<NameWord>/`, every template rend
 | `Debug.<ext>` | Single-user smoke simulation (`atOnceUsers(1)` per enabled scenario). |
 | `Stability.<ext>` | Constant-rate simulation (`rampUsersPerSec` followed by `constantUsersPerSec`). |
 | `MaxPerformance.<ext>` | Stepped ramp simulation (`incrementUsersPerSec` across `stagesNumber` levels). |
-| `cases/HttpActions.<ext>` | HTTP `GET /` action expecting status `200`. |
-| `scenarios/HttpScenario.<ext>` | `Http Scenario` executing `HttpActions`. |
+| `cases/HttpActions.<ext>` | HTTP `GET /` action expecting status `200`. In `scala-sbt`, only with `HttpExampleEnabled` `"true"` (the default). |
+| `scenarios/HttpScenario.<ext>` | `Http Scenario` executing `HttpActions`. In `scala-sbt`, only with `HttpExampleEnabled` `"true"` (the default). |
 
 Protocol builders and IDE runner files differ by language:
 
@@ -59,6 +59,8 @@ When a `*PluginEnabled` input is `"false"` (the default), those overlay files an
 | `Debug` | `Utility.diagnostics()` | `atOnceUsers(1)` per enabled scenario | `testDuration` | `global.failedRequests.count.lte(0)`, `global.successfulRequests.count.gte(1)` |
 | `Stability` | `Utility.banner(injector)` | `rampUsersPerSec(0)` to `intensity` during `rampDuration`, then `constantUsersPerSec(intensity)` during `stageDuration` | `testDuration` | None |
 | `MaxPerformance` | `Utility.banner(injector)` | `incrementUsersPerSec(intensity / stagesNumber)` for `stagesNumber` stages, each lasting `stageDuration` with `rampDuration` ramps, starting from `0` | `testDuration` | None |
+
+The simulations run `HttpScenario` and the scenarios of the enabled plugins. In `scala-sbt`, `ScenarioObject` names another scenario to run instead of `HttpScenario`, and `DebugRequests` replaces the `1` in the assertion of `Debug`: see [Scenario inputs](inputs.md#scenario-inputs-scala-sbt).
 
 ## Generated resource files
 

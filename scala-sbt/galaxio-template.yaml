@@ -73,6 +73,18 @@ inputs:
   ScenarioName:
     type: string
     default: Synthetic business flow
+  ScenarioObject:
+    type: string
+    default: HttpScenario
+    description: Scenario object that the simulations run
+  DebugRequests:
+    type: string
+    default: "1"
+    description: The least number of successful requests for Debug to pass
+  HttpExampleEnabled:
+    type: string
+    default: "true"
+    description: Include the HttpActions and HttpScenario example
   KafkaPluginEnabled:
     type: string
     default: "false"
@@ -140,6 +152,9 @@ inputs:
 files:
   - from: files
     to: .
+  - from: examples/http
+    to: .
+    if: '{{ .HttpExampleEnabled }}'
   - from: plugins/kafka
     to: .
     if: '{{ .KafkaPluginEnabled }}'

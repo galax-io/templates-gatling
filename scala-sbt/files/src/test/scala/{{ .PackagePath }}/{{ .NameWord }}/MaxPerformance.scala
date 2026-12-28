@@ -25,7 +25,7 @@ class MaxPerformance extends Simulation {
   org.galaxio.gatling.utils.Utility.banner(injector)
 
   setUp(
-    HttpScenario().inject(
+    {{ .ScenarioObject }}().inject(
       injector,
     ),
 {{- if eq .KafkaPluginEnabled "true" }}

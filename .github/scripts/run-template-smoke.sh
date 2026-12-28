@@ -28,6 +28,35 @@ require_diagnostics() {
   return 1
 }
 
+# require_scenario_inputs <source directory>: a render with ScenarioObject=OrdersScenario, DebugRequests=4 and
+# HttpExampleEnabled=false must run that scenario in every simulation, ask Debug for four requests and hold no example.
+# galaxio generate --init passes the three inputs.
+require_scenario_inputs() {
+  local simulation
+  for simulation in Debug Stability MaxPerformance; do
+    if ! grep -qF 'OrdersScenario().inject(' "$1/${simulation}.scala" || grep -qF 'HttpScenario' "$1/${simulation}.scala"; then
+      echo "FAIL: ${template} ignores ScenarioObject: ${simulation}.scala does not run OrdersScenario." >&2
+      return 1
+    fi
+  done
+  if ! grep -qF 'successfulRequests.count.gte(4)' "$1/Debug.scala"; then
+    echo "FAIL: ${template} ignores DebugRequests: Debug.scala does not ask for 4 successful requests." >&2
+    return 1
+  fi
+  if [[ -e "$1/cases/HttpActions.scala" || -e "$1/scenarios/HttpScenario.scala" ]]; then
+    echo "FAIL: ${template} ignores HttpExampleEnabled: the example is in the project." >&2
+    return 1
+  fi
+}
+
+# require_default_project <default render> <render>: the second render names the defaults of the three inputs, so both
+# must be the same project.
+require_default_project() {
+  diff -r "$1" "$2" >&2 && return
+  echo "FAIL: ${template} changed the project of its defaults: see the difference above." >&2
+  return 1
+}
+
 template="${1:?template name is required}"
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -39,6 +68,8 @@ config_file="${runner_temp}/galaxio-config.yaml"
 render_root="${runner_temp}/rendered/${template}"
 default_dir="${render_root}/default"
 override_dir="${render_root}/override"
+scenario_dir="${render_root}/scenario"
+default_scenario_dir="${render_root}/default-scenario"
 kafka_dir="${render_root}/kafka"
 compile_log="${render_root}/compile.log"
 kafka_log="${render_root}/kafka-compile.log"
@@ -190,6 +221,25 @@ galaxio template init "gatling/${template}" \
   --values "${values_file}" \
   --set "Name=${override_name}" \
   --set "NameWord=${override_name_word}"
+
+if [[ "${template}" == "scala-sbt" ]]; then
+  mkdir -p "${scenario_dir}" "${default_scenario_dir}"
+  galaxio template init "gatling/${template}" \
+    --destination "${scenario_dir}" \
+    --values "${values_file}" \
+    --set "ScenarioObject=OrdersScenario" \
+    --set "DebugRequests=4" \
+    --set "HttpExampleEnabled=false"
+  require_scenario_inputs "${scenario_dir}/$(dirname "${debug_file}")"
+
+  galaxio template init "gatling/${template}" \
+    --destination "${default_scenario_dir}" \
+    --values "${values_file}" \
+    --set "ScenarioObject=HttpScenario" \
+    --set "DebugRequests=1" \
+    --set "HttpExampleEnabled=true"
+  require_default_project "${default_dir}" "${default_scenario_dir}"
+fi
 
 grep -R "${override_name}" "${override_dir}" >/dev/null
 test -f "${override_dir}/${override_debug_file}"

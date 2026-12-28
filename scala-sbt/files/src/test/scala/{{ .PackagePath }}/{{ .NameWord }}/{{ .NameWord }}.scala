@@ -23,6 +23,7 @@ package object {{ .NameWord }} {
     .disableFollowRedirect
 {{- if eq .KafkaPluginEnabled "true" }}
 
+  @scala.annotation.nowarn("cat=deprecation")
   val kafkaProtocol = kafka
     .properties(
       Map(
@@ -35,7 +36,8 @@ package object {{ .NameWord }} {
 {{- end }}
 {{- if eq .JdbcPluginEnabled "true" }}
 
-  val jdbcProtocol = DB
+  @scala.annotation.nowarn("cat=deprecation")
+  val jdbcProtocol: io.gatling.core.protocol.Protocol = DB
     .url(getStringParam("dbUrl"))
     .username(getStringParam("dbUser"))
     .password(getStringParam("dbPassword"))
@@ -44,6 +46,7 @@ package object {{ .NameWord }} {
 {{- end }}
 {{- if eq .AmqpPluginEnabled "true" }}
 
+  @scala.annotation.nowarn("cat=deprecation")
   val amqpProtocol = amqp
     .connectionFactory(
       rabbitmq

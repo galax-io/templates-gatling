@@ -32,7 +32,7 @@ cp "$tmp/bin/docker" "$tmp/bin/curl"
 # The stub galaxio renders the few files the smoke script looks for in a java-maven or a scala-sbt project. The
 # build of java-maven is the wrapper it renders, the build of scala-sbt the stub sbt: both print $BASE_LOG and exit
 # with $BASE_RC, or $KAFKA_LOG and $KAFKA_RC in the Kafka render. $IGNORED names an input that the scala-sbt template
-# does not read, $DEFAULT_REQUESTS its default of DebugRequests.
+# does not read, $DEFAULT_REQUESTS its default of DebugRequests, $FAILED_CHECK what its Debug asks of failed requests.
 cat >"$tmp/bin/galaxio" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -61,7 +61,7 @@ case "$template" in
 esac
 src="$dir/src/test/$ext/org/example/performance/$word"
 mkdir -p "$src/cases" "$src/scenarios" "$dir/src/test/resources" "$dir/project"
-echo "orders-api $name org.example.performance Utility.banner( $scenario().inject( successfulRequests.count.gte($requests)" |
+echo "orders-api $name org.example.performance Utility.banner( $scenario().inject( successfulRequests.count.gte($requests) ${FAILED_CHECK:-failedRequests.count.lte(0)}" |
   tee "$src/Debug.$ext" "$src/Stability.$ext" >"$src/MaxPerformance.$ext"
 echo '<logger name="org.galaxio.gatling.diagnostics"/>' >"$dir/src/test/resources/logback.xml"
 echo "<picatinny.version>${PICATINNY}</picatinny.version> gatling-kafka-plugin" >"$dir/pom.xml"
@@ -122,6 +122,9 @@ for input in ScenarioObject DebugRequests HttpExampleEnabled; do
   IGNORED="$input" smoke 'max heap' 0 'compiled' 0 scala-sbt
   check "a scala-sbt template that ignores $input fails" "$([ "$rc" -eq 1 ] && grep -q "FAIL: scala-sbt ignores $input" <<<"$out" && echo 0 || echo 1)" "rc=$rc out=$out"
 done
+
+FAILED_CHECK=none smoke 'max heap' 0 'compiled' 0 scala-sbt
+check "a scala-sbt template whose Debug passes with failed requests fails" "$([ "$rc" -eq 1 ] && grep -q 'FAIL: scala-sbt lets Debug pass with failed requests' <<<"$out" && echo 0 || echo 1)" "rc=$rc out=$out"
 
 DEFAULT_REQUESTS=0 smoke 'max heap' 0 'compiled' 0 scala-sbt
 check "a scala-sbt template with another default project fails" "$([ "$rc" -eq 1 ] && grep -q 'FAIL: scala-sbt changed the project of its defaults' <<<"$out" && echo 0 || echo 1)" "rc=$rc out=$out"

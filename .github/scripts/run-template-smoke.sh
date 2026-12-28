@@ -29,7 +29,8 @@ require_diagnostics() {
 }
 
 # require_scenario_inputs <source directory>: a render with ScenarioObject=OrdersScenario, DebugRequests=4 and
-# HttpExampleEnabled=false must run that scenario in every simulation, ask Debug for four requests and hold no example.
+# HttpExampleEnabled=false must run that scenario in every simulation, ask Debug for four requests and no failed one,
+# and hold no example.
 # galaxio generate --init passes the three inputs.
 require_scenario_inputs() {
   local simulation
@@ -41,6 +42,10 @@ require_scenario_inputs() {
   done
   if ! grep -qF 'successfulRequests.count.gte(4)' "$1/Debug.scala"; then
     echo "FAIL: ${template} ignores DebugRequests: Debug.scala does not ask for 4 successful requests." >&2
+    return 1
+  fi
+  if ! grep -qF 'failedRequests.count.lte(0)' "$1/Debug.scala"; then
+    echo "FAIL: ${template} lets Debug pass with failed requests: Debug.scala does not ask for none." >&2
     return 1
   fi
   if [[ -e "$1/cases/HttpActions.scala" || -e "$1/scenarios/HttpScenario.scala" ]]; then

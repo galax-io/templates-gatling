@@ -77,7 +77,7 @@ These inputs name the scenario that `Debug`, `Stability`, and `MaxPerformance` r
 | `JdbcPluginVersion` | `string` | `1.8.0` | `org.galaxio:gatling-jdbc-plugin_2.13` version. |
 | `PostgresDriverVersion` | `string` | `42.7.13` | `org.postgresql:postgresql` driver version. |
 | `AmqpPluginEnabled` | `string` | `"false"` | Enables `plugins/amqp` overlay, `simulation.conf` AMQP keys, and AMQP dependency. |
-| `AmqpPluginVersion` | `string` | `1.3.0` | `org.galaxio:gatling-amqp-plugin_2.13` version. |
+| `AmqpPluginVersion` | `string` | `1.5.0` | `org.galaxio:gatling-amqp-plugin_2.13` version. |
 
 ### Plugin connection inputs
 

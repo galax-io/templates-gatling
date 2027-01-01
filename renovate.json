@@ -148,13 +148,6 @@
         ],
         "executionMode": "branch"
       }
-    },
-    {
-      "description": "BCKLG-1660: amqp-client of 1.4.0 replaces the Netty of Gatling, and the first HTTPS request ends the run",
-      "matchPackageNames": [
-        "org.galaxio:gatling-amqp-plugin"
-      ],
-      "allowedVersions": "!/^1\\.4\\.0$/"
     }
   ]
 }

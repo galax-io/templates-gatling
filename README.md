@@ -46,7 +46,7 @@ See [Templates and Pack Reference](docs/reference/templates.md) for generated pr
 
 ### Render-time vs runtime versions
 
-**Pack version** (`0.17.1`) is render-time metadata: `galaxio-cli` resolves this
+**Pack version** (`0.17.2`) is render-time metadata: `galaxio-cli` resolves this
 version when you run `galaxio template init gatling/<template>` and downloads the matching pack
 from the registry.
 
@@ -65,16 +65,16 @@ compatible CLI version.
 
 ### Version table
 
-Pack `0.17.1` · Gatling `3.13.5` · Picatinny `1.31.0`
+Pack `0.17.2` · Gatling `3.13.5` · Picatinny `1.31.0`
 
 | Template | Language | Build tool | Template version | Gatling | Picatinny |
 |---|---|---|---|---|---|
-| `scala-sbt` | Scala | sbt | `0.5.1` | `3.13.5` | `1.31.0` |
-| `scala-gradle` | Scala | Gradle | `0.4.5` | `3.13.5` | `1.31.0` |
-| `java-maven` | Java | Maven | `0.4.4` | `3.13.5` | `1.31.0` |
-| `java-gradle` | Java | Gradle | `0.4.4` | `3.13.5` | `1.31.0` |
-| `kotlin-maven` | Kotlin | Maven | `0.4.4` | `3.13.5` | `1.31.0` |
-| `kotlin-gradle` | Kotlin | Gradle | `0.4.4` | `3.13.5` | `1.31.0` |
+| `scala-sbt` | Scala | sbt | `0.5.2` | `3.13.5` | `1.31.0` |
+| `scala-gradle` | Scala | Gradle | `0.4.6` | `3.13.5` | `1.31.0` |
+| `java-maven` | Java | Maven | `0.4.5` | `3.13.5` | `1.31.0` |
+| `java-gradle` | Java | Gradle | `0.4.5` | `3.13.5` | `1.31.0` |
+| `kotlin-maven` | Kotlin | Maven | `0.4.5` | `3.13.5` | `1.31.0` |
+| `kotlin-gradle` | Kotlin | Gradle | `0.4.5` | `3.13.5` | `1.31.0` |
 
 All templates share the same Gatling and Picatinny defaults; the script validates this on every run.
 See [`galaxio-pack.yaml`](galaxio-pack.yaml) for the authoritative template version list.
@@ -140,7 +140,7 @@ Each template includes conditional `plugins/kafka/`, `plugins/jdbc/`, and `plugi
 | --- | --- | --- | --- |
 | Kafka | `KafkaPluginEnabled` | `KafkaPluginVersion` | `2.2.0` |
 | JDBC | `JdbcPluginEnabled` | `JdbcPluginVersion` | `1.8.0` |
-| AMQP | `AmqpPluginEnabled` | `AmqpPluginVersion` | `1.3.0` |
+| AMQP | `AmqpPluginEnabled` | `AmqpPluginVersion` | `1.5.0` |
 
 The JDBC overlay also pulls the PostgreSQL driver, pinned by `PostgresDriverVersion`
 (`42.7.13`). `KafkaStreamsVersion` is deprecated and has no effect.

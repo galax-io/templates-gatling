@@ -7,7 +7,7 @@ SbtVersion: 1.12.15
 GatlingVersion: 3.13.5
 SbtGatlingVersion: 4.19.1
 SbtScalafmtVersion: 2.6.2
-GatlingPicatinnyVersion: 1.31.0
+GatlingPicatinnyVersion: 1.32.0
 BaseUrl: http://localhost:8080
 BaseAuthUrl: http://localhost:8080/auth
 WsBaseUrl: ws://localhost:8080/ws

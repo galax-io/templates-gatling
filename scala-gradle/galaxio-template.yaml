@@ -42,7 +42,7 @@ inputs:
     default: 3.13.5.4
   GatlingPicatinnyVersion:
     type: string
-    default: 1.31.0
+    default: 1.32.0
   BaseUrl:
     type: string
     default: http://localhost

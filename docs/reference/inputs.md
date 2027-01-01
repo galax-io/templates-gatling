@@ -16,7 +16,7 @@ This page lists every user-facing input supported across the six `gatling` templ
 | Input | Type | Default | Target |
 | --- | --- | --- | --- |
 | `GatlingVersion` | `string` | `3.13.5` | `io.gatling.highcharts:gatling-charts-highcharts` and `io.gatling:gatling-test-framework`. |
-| `GatlingPicatinnyVersion` | `string` | `1.32.0` | `org.galaxio:gatling-picatinny_2.13` (Scala suffix `_2.13` across all six templates). |
+| `GatlingPicatinnyVersion` | `string` | `1.32.1` | `org.galaxio:gatling-picatinny_2.13` (Scala suffix `_2.13` across all six templates). |
 
 ## Runtime simulation and logging inputs (all templates)
 

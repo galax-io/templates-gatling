@@ -46,7 +46,7 @@ See [Templates and Pack Reference](docs/reference/templates.md) for generated pr
 
 ### Render-time vs runtime versions
 
-**Pack version** (`0.17.2`) is render-time metadata: `galaxio-cli` resolves this
+**Pack version** (`0.17.3`) is render-time metadata: `galaxio-cli` resolves this
 version when you run `galaxio template init gatling/<template>` and downloads the matching pack
 from the registry.
 
@@ -65,16 +65,16 @@ compatible CLI version.
 
 ### Version table
 
-Pack `0.17.2` · Gatling `3.13.5` · Picatinny `1.32.0`
+Pack `0.17.3` · Gatling `3.13.5` · Picatinny `1.32.1`
 
 | Template | Language | Build tool | Template version | Gatling | Picatinny |
 |---|---|---|---|---|---|
-| `scala-sbt` | Scala | sbt | `0.5.2` | `3.13.5` | `1.32.0` |
-| `scala-gradle` | Scala | Gradle | `0.4.6` | `3.13.5` | `1.32.0` |
-| `java-maven` | Java | Maven | `0.4.5` | `3.13.5` | `1.32.0` |
-| `java-gradle` | Java | Gradle | `0.4.5` | `3.13.5` | `1.32.0` |
-| `kotlin-maven` | Kotlin | Maven | `0.4.5` | `3.13.5` | `1.32.0` |
-| `kotlin-gradle` | Kotlin | Gradle | `0.4.5` | `3.13.5` | `1.32.0` |
+| `scala-sbt` | Scala | sbt | `0.5.3` | `3.13.5` | `1.32.1` |
+| `scala-gradle` | Scala | Gradle | `0.4.7` | `3.13.5` | `1.32.1` |
+| `java-maven` | Java | Maven | `0.4.6` | `3.13.5` | `1.32.1` |
+| `java-gradle` | Java | Gradle | `0.4.6` | `3.13.5` | `1.32.1` |
+| `kotlin-maven` | Kotlin | Maven | `0.4.6` | `3.13.5` | `1.32.1` |
+| `kotlin-gradle` | Kotlin | Gradle | `0.4.6` | `3.13.5` | `1.32.1` |
 
 All templates share the same Gatling and Picatinny defaults; the script validates this on every run.
 See [`galaxio-pack.yaml`](galaxio-pack.yaml) for the authoritative template version list.
@@ -96,7 +96,7 @@ Pass inputs with `--set Key=Value` or `--values <file>.yaml`. See [Template Inpu
 | `Package` | `org.galaxio.performance` | Base package for generated sources. |
 | `PackagePath` | `org/galaxio/performance` | `Package` with dots replaced by `/`. Must stay in sync — see note below. |
 | `GatlingVersion` | `3.13.5` | Gatling version injected into the build file. |
-| `GatlingPicatinnyVersion` | `1.32.0` | Galaxio Gatling Picatinny library version. |
+| `GatlingPicatinnyVersion` | `1.32.1` | Galaxio Gatling Picatinny library version. |
 | `BaseUrl` | `http://localhost` | Target base URL written to `simulation.conf`. |
 | `Intensity` | `60 rpm` | Default load intensity written to `simulation.conf`. |
 <!-- inputs-common-end -->

@@ -47,7 +47,7 @@ inputs:
     description: Gatling Maven plugin version.
   GatlingPicatinnyVersion:
     type: string
-    default: 1.32.0
+    default: 1.32.1
     description: Galaxio Gatling Picatinny library version.
   BaseUrl:
     type: string
